@@ -237,7 +237,7 @@
   :root {
     --cm-prism-edge: linear-gradient(125deg, #70d7db, #a093ff 44%, #f38986 79%, #efbf81);
     --cm-prism-fill: linear-gradient(112deg, #b4eff1 0%, #cdc2ff 43%, #f7b3bd 78%, #f5cf9f 100%);
-    --cm-prism-ink: #241a31;
+    --cm-prism-ink: #20152e;
     --cm-prism-glow: 0 2px 7px #8a75cb38, 0 4px 14px #e97d902c;
     --cm-prism-nav: color-mix(in srgb, #b0a1ed 28%, var(--card));
     --cm-prism-hero:
@@ -257,20 +257,22 @@
 
   :root:not([data-theme="newyear"]) .cm-prism-hero {
     background-color: var(--card);
-    background-image: linear-gradient(95deg, var(--card) 5%, color-mix(in srgb, var(--card) 82%, transparent) 43%, transparent 78%), var(--cm-prism-hero);
-    background-size: 100% 100%, 115% 115%, 118% 118%, 115% 115%;
+    background-image: linear-gradient(95deg, color-mix(in srgb, var(--card) 92%, transparent) 6%, color-mix(in srgb, var(--card) 77%, transparent) 52%, transparent 95%), var(--cm-prism-hero);
+    background-size: 100% 100%, 155% 155%, 160% 160%, 150% 150%;
     background-position: left center, right top, right bottom, right bottom;
   }
 
   :root:not([data-theme="newyear"]) .cm-prism-slider,
-  :root:not([data-theme="newyear"]) .cm-prism-action {
+  :root:not([data-theme="newyear"]) .cm-prism-action:not(:disabled):not([aria-disabled="true"]):not([data-disabled]) {
+    background-color: #cdc2ff;
+    background-clip: padding-box;
     background-image: var(--cm-prism-fill);
     background-size: 170% 100%;
     background-position: 35% center;
     box-shadow: var(--cm-prism-glow);
   }
 
-  :root:not([data-theme="newyear"]) .cm-prism-action,
+  :root:not([data-theme="newyear"]) .cm-prism-action:not(:disabled):not([aria-disabled="true"]):not([data-disabled]),
   :root:not([data-theme="newyear"]) .cm-prism-track button[aria-pressed="true"] {
     color: var(--cm-prism-ink);
   }
@@ -290,13 +292,50 @@
     box-shadow: inset 0 -1px 0 #9a87e489, 0 3px 10px #8a75cb28;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  :root:not([data-theme="newyear"]) .cm-prism-hero :is(h1, h2, [data-slot="card-title"]),
+  :root:not([data-theme="newyear"]) .cm-prism-hero p,
+  :root:not([data-theme="newyear"]) .cm-prism-track button:not([aria-pressed="true"]),
+  :root:not([data-theme="newyear"]) .cm-prism-nav[aria-current="page"] {
+    color: var(--foreground);
+  }
+
+  :root:not([data-theme="newyear"]) .cm-prism-action:is(:disabled, [data-disabled], [aria-disabled="true"]) {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    border-color: var(--border);
+    opacity: 1;
+    box-shadow: none;
+  }
+
+  :root:not([data-theme="newyear"]) :is(.cm-prism-action, .cm-prism-outline, .cm-prism-icon)[data-fill]::after {
+    display: none;
+  }
+
+  :root:not([data-theme="newyear"]) :is(.cm-prism-action, .cm-prism-outline, .cm-prism-icon):focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (update: fast) {
     :root:not([data-theme="newyear"]) .cm-prism-hero {
-      animation: cm-prism-drift 9s ease-in-out 2 alternate both;
+      animation: cm-prism-drift 12s ease-in-out infinite;
     }
 
-    :root:not([data-theme="newyear"]) .cm-prism-action:not(:disabled):hover {
-      background-position: 90% center;
+    :root:not([data-theme="newyear"]) .cm-prism-slider,
+    :root:not([data-theme="newyear"]) .cm-prism-action:not(:disabled):not([aria-disabled="true"]):not([data-disabled]):is(:hover, :focus-visible) {
+      animation: cm-prism-flow 6s ease-in-out infinite alternate;
+    }
+
+    :root:not([data-theme="newyear"]) .cm-prism-dock-slider {
+      background-size: 220% 100%;
+      animation: cm-prism-flow 7s ease-in-out infinite alternate;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :root .cm-prism-track button[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 
@@ -311,7 +350,13 @@
   }
 
   @keyframes cm-prism-drift {
-    from { background-position: left center, right top, right bottom, right bottom; }
-    to { background-position: left center, 74% 18%, 92% 65%, right top; }
+    0%, 100% { background-position: left center, right top, right bottom, 85% 90%; }
+    35% { background-position: left center, 60% 80%, 100% 24%, 72% 10%; }
+    70% { background-position: left center, 88% 45%, 56% 80%, 100% 34%; }
+  }
+
+  @keyframes cm-prism-flow {
+    from { background-position: 15% center; }
+    to { background-position: 85% center; }
   }
 }
