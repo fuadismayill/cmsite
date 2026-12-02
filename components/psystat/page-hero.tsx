@@ -7,7 +7,7 @@ export function PageHero({ eyebrow, title, description, badge, actions, classNam
     <section className={cn("cm-prism-hero winter-banner flex min-w-0 flex-col justify-between gap-2 rounded-2xl bg-gradient-to-br from-primary/20 via-card to-card px-4 py-3 shadow-sm ring-1 ring-primary/20 sm:flex-row sm:items-center sm:gap-4 sm:p-6", className)}>
       <WinterHarbor className="winter-banner-art" />
       <div className="relative flex min-w-0 flex-col gap-1">
-        <p className="text-xs font-semibold text-primary">{eyebrow}</p>
+        <p className="cm-prism-accent-text text-xs font-semibold text-primary">{eyebrow}</p>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="min-w-0 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
           {badge}

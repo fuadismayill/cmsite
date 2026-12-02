@@ -349,6 +349,30 @@
     box-shadow: none;
   }
 
+  :root:not([data-theme="newyear"]) .cm-prism-tile {
+    background-color: #cdc2ff;
+    background-image: var(--cm-prism-fill);
+    background-size: 170% 100%;
+    background-position: 30% center;
+    color: var(--cm-prism-ink);
+  }
+
+  :root:not([data-theme="newyear"]) .cm-prism-accent-text,
+  :root:not([data-theme="newyear"]) .cm-prism-hero .cm-prism-accent-text {
+    color: #52387a;
+  }
+
+  :root.dark:not([data-theme="newyear"]) .cm-prism-accent-text,
+  :root.dark:not([data-theme="newyear"]) .cm-prism-hero .cm-prism-accent-text {
+    color: #e2d7ff;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (update: fast) {
+    :root:not([data-theme="newyear"]) .cm-prism-quick-link:is(:hover, :focus-visible) .cm-prism-tile {
+      animation: cm-prism-flow 4s ease-in-out infinite alternate;
+    }
+  }
+
   @keyframes cm-prism-drift {
     0%, 100% { background-position: left center, right top, right bottom, 85% 90%; }
     35% { background-position: left center, 60% 80%, 100% 24%, 72% 10%; }
