@@ -220,6 +220,8 @@ export default function Account() {
   const date = (s: string) =>
     new Date(s).toLocaleString(lang === "az" ? "az-AZ" : "en-GB");
   const own = uid && record?.owner === uid ? record : null;
+  const nextVisit=own?.visits.filter(visit=>["confirmed","requested","proposed"].includes(visit.status)&&new Date(visit.scheduled_at??visit.requested_at).getTime()>Date.now()).sort((a,b)=>Date.parse(a.scheduled_at??a.requested_at)-Date.parse(b.scheduled_at??b.requested_at))[0];
+  useEffect(()=>{if(uid&&new URLSearchParams(location.search).get("next")==="gorus")location.replace("/gorus")},[uid]);
   return (
     <Screen
       title={t("Şəxsi kabinet", "My account")}
@@ -251,8 +253,16 @@ export default function Account() {
               {t("Çıxış", "Sign out")}
             </Button>
           </div>
+          {nextVisit && <Panel title={t("Növbəti görüş","Next appointment")}>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">{date(nextVisit.scheduled_at??nextVisit.requested_at)}</p><p className="text-sm font-medium text-primary">{states[nextVisit.status]}</p></div><a className={buttonVariants({variant:"outline"})} href={"#gorus-"+nextVisit.id}>{t("Görüşü idarə et","Manage appointment")}</a></div>
+          </Panel>}
+          <nav aria-label={t("Kabinet bölmələri","Account sections")} className="flex flex-wrap gap-2">
+            <a href="#gorusler" className={buttonVariants({variant:"outline"})}>{t("Görüşlərim","My appointments")}</a>
+            <a href="#neticeler" className={buttonVariants({variant:"outline"})}>{t("Nəticələrim","My results")}</a>
+            <a href="#ilk-gorus" className={buttonVariants({variant:"outline"})}>{t("İlk görüş məlumatları","First visit details")}</a>
+          </nav>
           <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2">
-            <Panel title={t("Nəticələrim", "My results")}>
+            <section id="neticeler" className="min-w-0 scroll-mt-36"><Panel title={t("Nəticələrim", "My results")}>
               {own?.results.length ? own.results.map(r => (
                 <details key={r.id} className="group rounded-2xl border bg-gradient-to-br from-card to-primary/5">
                   <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl p-4 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
@@ -275,7 +285,7 @@ export default function Account() {
                   <p className="text-sm text-muted-foreground">{t("Psixoloqun paylaşdığı nəticələr və izahlar burada görünəcək.","Results and explanations shared by your psychologist will appear here.")}</p>
                 </div>
               ) : <p role="status" className="text-muted-foreground">{t("Yüklənir…","Loading…")}</p>}
-            </Panel>
+            </Panel></section>
             <section id="gorusler" className="min-w-0 scroll-mt-24">
               <Panel title={t("Görüşlərim","My appointments")}>
                 {own?.visits.length ? own.visits.map(v => {
@@ -284,7 +294,7 @@ export default function Account() {
                   const locale = lang === "az" ? "az-AZ" : "en-GB";
                   const tone = v.status === "confirmed" ? "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300" : v.status === "declined" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary";
                   return (
-                    <article key={v.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border bg-gradient-to-br from-card to-primary/5 p-4">
+                    <article key={v.id} id={"gorus-"+v.id} className="scroll-mt-36 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border bg-gradient-to-br from-card to-primary/5 p-4">
                       <time dateTime={when} className="grid min-w-14 content-center justify-items-center rounded-xl bg-primary/10 px-2 py-2 text-primary">
                         <span className="text-2xl font-semibold leading-none">{day.getDate()}</span>
                         <span className="mt-1 text-xs font-medium">{day.toLocaleDateString(locale,{month:"short"})}</span>
@@ -317,7 +327,7 @@ export default function Account() {
               </Panel>
             </section>
           </div>
-          <Panel title={t("İlk görüş məlumatları","First visit details")}>
+          <section id="ilk-gorus" className="scroll-mt-36"><Panel title={t("İlk görüş məlumatları","First visit details")}>
             <p className="text-sm text-muted-foreground">{t("Psixoloqun görüş barədə sizinlə əlaqə saxlaması üçün.","Help your psychologist contact you about your appointment.")}</p>
             {intake===undefined?<p role="status">{t("Məlumatlar yüklənir…","Loading details…")}</p>:<form key={uid} onSubmit={saveIntake} className="grid gap-3 sm:grid-cols-3">
               <label className={fieldStyle}>{t("Ad və soyad","Full name")}<Input name="name" defaultValue={intake?.full_name??""} autoComplete="name" required minLength={2} maxLength={120}/></label>
@@ -328,7 +338,7 @@ export default function Account() {
               <label className="flex items-center gap-2 text-sm sm:col-span-3"><input type="checkbox" name="email_reminders" defaultChecked={intake?.email_reminders}/>{t("Görüş üçün e-poçt xatırlatması almaq istəyirəm","I want to receive appointment reminders by email")}</label>
               <Button type="submit" disabled={busy}>{t("Məlumatları saxla","Save details")}</Button>
             </form>}
-          </Panel>
+          </Panel></section>
         </>
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-2">

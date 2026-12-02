@@ -7,7 +7,7 @@ import { buttonVariants, Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLang } from "@/lib/psystat/i18n";
 export default function Booking() {
-  const { t } = useLang(),
+  const { t, lang } = useLang(),
     [busy, setBusy] = useState(false),
     [status, setStatus] = useState(""),
     [sent, setSent] = useState(false);
@@ -21,9 +21,12 @@ export default function Booking() {
     setSlotError(false);
     const {data,error}=await database().rpc("portal_open_slots");
     if(error){setSlotError(true);setSlots([]);return}
-    setSlots((data as {starts_at:string}[]).map(row=>row.starts_at));
+    const available=(data as {starts_at:string}[]).map(row=>row.starts_at);
+    setSlots(available);
+    const saved=sessionStorage.getItem("cm-selected-slot");
+    setSelected(saved && available.includes(saved)?saved:"");
   }
-  useEffect(()=>{if(signedIn)void loadSlots();else {setSlots(null);setSelected("")}},[signedIn]);
+  useEffect(()=>{void loadSlots()},[]);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
@@ -57,9 +60,10 @@ export default function Booking() {
       }
       if(error?.message==="portal_slot_unavailable"||error?.message==="portal_request_pending"){
         setStatus(error.message==="portal_request_pending"?t("Artıq gözləyən görüş sorğunuz var.","You already have a pending request."):t("Bu saat artıq boş deyil. Başqa vaxt seçin.","This time is no longer available. Choose another time."));
-        setSelected("");setReview(null);await loadSlots();return;
+        sessionStorage.removeItem("cm-selected-slot");setSelected("");setReview(null);await loadSlots();return;
       }
       if (error) throw error;
+      sessionStorage.removeItem("cm-selected-slot");
       form.reset();
       setSelected("");
       void loadSlots();
@@ -91,8 +95,25 @@ export default function Booking() {
       )}
     >
       <div className={"grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)]"}>
-        <Panel title={t("Görüş məlumatları", "Appointment details")}>
-          {signedIn===null?<p>…</p>:!signedIn?<section className="grid gap-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-card to-primary/10 p-5 sm:p-7"><h2 className="text-2xl font-semibold">{t("Görüş sorğusuna başlayın","Start an appointment request")}</h2><p className="text-sm leading-6 text-muted-foreground">{t("Vaxt seçmək və cavabı kabinetdən izləmək üçün hesabınıza daxil olun.","Sign in to choose a time and track the response in your account.")}</p><div className="grid gap-2 sm:flex"><Link className={buttonVariants({size:"lg",className:"min-h-11"})} href="/kabinet?next=gorus">{t("Daxil ol","Sign in")}</Link><Link className={buttonVariants({variant:"outline",size:"lg",className:"min-h-11"})} href="/kabinet?mode=register&next=gorus">{t("Hesab yarat","Create account")}</Link></div></section>:<form onSubmit={submit} onChange={()=>setReview(null)} className="grid gap-5">
+        <Panel title={t("Vaxt seçimi", "Choose a time")}>
+            <fieldset className="grid gap-3">
+              <legend className="mb-2 font-semibold">{t("Boş saatlar · Bakı vaxtı","Available times · Baku time")}</legend>
+              
+              {slotError ? <Button type="button" variant="outline" onClick={loadSlots}>{t("Saatlar yüklənmədi · Yenilə","Unable to load times · Retry")}</Button> :
+               slots===null ? <p role="status">{t("Yüklənir…","Loading…")}</p> :
+               !slots.length ? <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{t("Hazırda seçim üçün boş saat yoxdur.","There are no available times right now.")}</p> :
+               <div className="flex flex-wrap gap-2">{slots.map(slot=><Button key={slot} type="button" aria-pressed={selected===slot} variant={selected===slot?"default":"outline"} onClick={()=>{setSelected(slot);sessionStorage.setItem("cm-selected-slot",slot);setReview(null);setStatus("")}}>{new Date(slot).toLocaleString(lang,{timeZone:"Asia/Baku",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</Button>)}</div>}
+            </fieldset>
+          {signedIn===null ? <p role="status">{t("Hesab yoxlanılır…","Checking your account…")}</p> : !signedIn ? (
+            <div className="grid gap-3 border-t pt-4">
+              <p className="text-sm text-muted-foreground">{t("Sorğunu göndərmək üçün hesabınıza daxil olun.","Sign in to send your request.")}</p>
+              <div className="flex flex-wrap gap-2">
+                <Link className={buttonVariants()} href="/kabinet?next=gorus">{t("Daxil ol","Sign in")}</Link>
+                <Link className={buttonVariants({variant:"outline"})} href="/kabinet?mode=register&next=gorus">{t("Hesab yarat","Create account")}</Link>
+              </div>
+            </div>
+          ) : <form onSubmit={submit} onChange={()=>setReview(null)} className="grid gap-5 border-t pt-4">
+            <input type="hidden" name="time" value={selected}/>
             <label className={fieldStyle}>
               {t("Telefon və ya e-poçt", "Phone or email")}
               <Input
@@ -105,15 +126,7 @@ export default function Booking() {
                 maxLength={200}
               />
             </label>
-            <fieldset className="grid gap-3">
-              <legend className="mb-2 font-semibold">{t("Boş saatlar · Bakı vaxtı","Available times · Baku time")}</legend>
-              <input type="hidden" name="time" value={selected}/>
-              {slotError ? <Button type="button" variant="outline" onClick={loadSlots}>{t("Saatlar yüklənmədi · Yenilə","Unable to load times · Retry")}</Button> :
-               slots===null ? <p role="status">{t("Yüklənir…","Loading…")}</p> :
-               !slots.length ? <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{t("Hazırda seçim üçün boş saat yoxdur.","There are no available times right now.")}</p> :
-               <div className="flex flex-wrap gap-2">{slots.map(slot=><Button key={slot} type="button" aria-pressed={selected===slot} variant={selected===slot?"default":"outline"} onClick={()=>{setSelected(slot);setReview(null);setStatus("")}}>{new Date(slot).toLocaleString(undefined,{timeZone:"Asia/Baku",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</Button>)}</div>}
-            </fieldset>
-            {review && <div role="status" className="portal-enter grid gap-1 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm"><strong>{t("Göndərməzdən əvvəl yoxlayın","Review before sending")}</strong><span>{review.time.toLocaleString(undefined,{timeZone:"Asia/Baku"})}</span><span className="break-all">{review.contact}</span></div>}
+            {review && <div role="status" className="portal-enter grid gap-1 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm"><strong>{t("Göndərməzdən əvvəl yoxlayın","Review before sending")}</strong><span>{review.time.toLocaleString(lang,{timeZone:"Asia/Baku"})}</span><span className="break-all">{review.contact}</span></div>}
             <Button
               type="submit"
               className="justify-self-start"
@@ -132,7 +145,7 @@ export default function Booking() {
             <Link className={buttonVariants({variant:"outline"})} href="/kabinet#gorusler">{t("Görüşlərimə bax","View my appointments")}</Link>
           </div>
         </Panel>}
-        {signedIn==="" && <Panel title={t("Görüş necə ayarlanır?","How does it work?")}><ol className="grid list-decimal gap-4 pl-6 text-sm marker:font-semibold marker:text-primary"><li>{t("Hesabınıza daxil olun","Sign in to your account")}</li><li>{t("Uyğun vaxtı seçib sorğunu göndərin","Choose a time and send your request")}</li><li>{t("Cavabı kabinetinizdə izləyin","Track the response in your account")}</li></ol></Panel>}
+        {signedIn==="" && <Panel title={t("Görüş necə ayarlanır?","How does it work?")}><ol className="grid list-decimal gap-4 pl-6 text-sm marker:font-semibold marker:text-primary"><li>{t("Boş saatı seçin","Choose an available time")}</li><li>{t("Daxil olun və sorğunu göndərin","Sign in and send your request")}</li><li>{t("Cavabı kabinetinizdə izləyin","Track the response in your account")}</li></ol></Panel>}
       </div>
     </Screen>
   );
