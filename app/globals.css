@@ -352,14 +352,6 @@
     box-shadow: none;
   }
 
-  :root:not([data-theme="newyear"]) .cm-prism-tile {
-    background-color: #cdc2ff;
-    background-image: var(--cm-prism-fill);
-    background-size: 170% 100%;
-    background-position: 30% center;
-    color: var(--cm-prism-ink);
-  }
-
   :root:not([data-theme="newyear"]) .cm-prism-accent-text,
   :root:not([data-theme="newyear"]) .cm-prism-hero .cm-prism-accent-text {
     color: #52387a;
@@ -368,12 +360,6 @@
   :root.dark:not([data-theme="newyear"]) .cm-prism-accent-text,
   :root.dark:not([data-theme="newyear"]) .cm-prism-hero .cm-prism-accent-text {
     color: #e2d7ff;
-  }
-
-  @media (prefers-reduced-motion: no-preference) and (update: fast) {
-    :root:not([data-theme="newyear"]) .cm-prism-quick-link:is(:hover, :focus-visible) .cm-prism-tile {
-      animation: cm-prism-flow 4s ease-in-out infinite alternate;
-    }
   }
 
   :root:not(.dark):not([data-theme="newyear"]) .cm-prism-track {
@@ -429,6 +415,14 @@
     border-radius: .55rem;
   }
 
+  /* The icon keeps its alignment box without a separate colored tile. */
+  .cm-prism-tile,
+  :is(span, div)[class*="size-"][class*="rounded"][class~="bg-primary/10"]:has(> svg.lucide:only-child) {
+    background: transparent;
+    box-shadow: none;
+    color: var(--primary);
+  }
+
   [data-ui-nav-icon] > svg.lucide {
     inline-size: 1.125rem;
     block-size: 1.125rem;
@@ -441,7 +435,6 @@
 
   [aria-current="page"] > [data-ui-nav-icon] {
     color: var(--primary);
-    background-color: color-mix(in srgb, var(--primary) 13%, transparent);
   }
 
   [aria-current="page"] > [data-ui-nav-icon] > svg.lucide {
@@ -454,6 +447,6 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-ui-nav-icon] { transition: color 180ms ease, background-color 180ms ease; }
+    [data-ui-nav-icon] { transition: color 180ms ease; }
   }
 }
