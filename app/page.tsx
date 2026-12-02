@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CalendarDays, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarRange, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
 import { routes } from "@/components/portal-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,7 +30,7 @@ export default function Home() {
           <h1 className="text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">{t("Özünüzə vaxt ayırın","Make time for yourself")}</h1>
           <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">{t("Psixoloqla görüş üçün sizə uyğun vaxtı seçin və sorğunuzun vəziyyətini şəxsi kabinetdən izləyin.","Choose a time that works for you and track your appointment request in your account.")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/gorus" className={buttonVariants({size:"lg",className:"min-h-12"})}><CalendarDays />{t("Görüş üçün müraciət","Request an appointment")}<ArrowRight /></Link>
+            <Link href="/gorus" className={buttonVariants({size:"lg",className:"min-h-12"})}><CalendarRange />{t("Görüş üçün müraciət","Request an appointment")}<ArrowRight /></Link>
             <Link href="/kabinet" className={buttonVariants({variant:"outline",size:"lg",className:"min-h-12"})}>{t("Şəxsi kabinet","My account")}</Link>
           </div>
         </div>
@@ -67,7 +67,7 @@ export default function Home() {
         <ol className="mt-6 grid gap-6 sm:grid-cols-3">
           {[
             {Icon:Mail,title:t("Hesabınıza daxil olun","Sign in"),body:t("Yeni hesab yaradırsınızsa, e-poçtunuzu təsdiqləyin.","If you create an account, confirm your email.")},
-            {Icon:CalendarDays,title:t("Vaxt təklif edin","Choose a time"),body:t("Sizə uyğun tarix və saatı seçib sorğunu göndərin.","Select a preferred date and time and send your request.")},
+            {Icon:CalendarRange,title:t("Vaxt təklif edin","Choose a time"),body:t("Sizə uyğun tarix və saatı seçib sorğunu göndərin.","Select a preferred date and time and send your request.")},
             {Icon:CheckCircle2,title:t("Cavabı izləyin","Track the response"),body:t("Təsdiqi və ya yeni vaxt təklifini kabinetdə görün.","Check your account for confirmation or an alternative time.")},
           ].map(({Icon,title,body})=><li key={title}><Icon aria-hidden="true" className="cm-prism-accent-text mb-3 text-primary" size={22}/><h3 className="font-semibold">{title}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{body}</p></li>)}
         </ol>

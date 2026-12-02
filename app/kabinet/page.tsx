@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { CalendarDays, ChevronDown, ClipboardList, Clock, ArrowUpRight } from "lucide-react";
+import { CalendarRange, ChevronDown, ClipboardCheck, Clock, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { database } from "@/lib/portal";
@@ -256,7 +256,7 @@ export default function Account() {
               {own?.results.length ? own.results.map(r => (
                 <details key={r.id} className="group rounded-2xl border bg-gradient-to-br from-card to-primary/5">
                   <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl p-4 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><ClipboardList size={20} aria-hidden="true"/></span>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><ClipboardCheck size={20} aria-hidden="true"/></span>
                     <span className="grid min-w-0 flex-1 gap-1">
                       <strong className="break-words">{r.title}</strong>
                       <time dateTime={r.published_at} className="text-xs text-muted-foreground">{date(r.published_at)}</time>
@@ -270,7 +270,7 @@ export default function Account() {
                 </details>
               )) : own ? (
                 <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed bg-primary/5 px-5 py-8 text-center">
-                  <ClipboardList className="size-8 text-primary" aria-hidden="true"/>
+                  <ClipboardCheck className="size-8 text-primary" aria-hidden="true"/>
                   <strong>{t("Hələ nəticə paylaşılmayıb","No results yet")}</strong>
                   <p className="text-sm text-muted-foreground">{t("Psixoloqun paylaşdığı nəticələr və izahlar burada görünəcək.","Results and explanations shared by your psychologist will appear here.")}</p>
                 </div>
@@ -309,7 +309,7 @@ export default function Account() {
                   );
                 }) : own ? (
                   <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed bg-primary/5 px-5 py-8 text-center">
-                    <CalendarDays className="size-8 text-primary" aria-hidden="true"/>
+                    <CalendarRange className="size-8 text-primary" aria-hidden="true"/>
                     <strong>{t("Hələ görüş sorğunuz yoxdur","No appointments yet")}</strong>
                     <Link href="/gorus" className={buttonVariants({variant:"outline"})}>{t("Görüş üçün müraciət","Request an appointment")}<ArrowUpRight aria-hidden="true"/></Link>
                   </div>

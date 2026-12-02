@@ -407,3 +407,53 @@
     to { background-position: 85% center; }
   }
 }
+
+/* Icon treatment shared by the two interfaces. */
+@media screen {
+  svg.lucide {
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+  }
+
+  svg.lucide[stroke-width="2"] {
+    stroke-width: 1.75;
+  }
+
+  [data-ui-nav-icon] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.65rem;
+    border-radius: .55rem;
+  }
+
+  [data-ui-nav-icon] > svg.lucide {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+
+  .winter-dock [data-ui-nav-icon] > svg.lucide {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  [aria-current="page"] > [data-ui-nav-icon] {
+    color: var(--primary);
+    background-color: color-mix(in srgb, var(--primary) 13%, transparent);
+  }
+
+  [aria-current="page"] > [data-ui-nav-icon] > svg.lucide {
+    stroke-width: 2;
+  }
+
+  .cm-prism-icon > svg.lucide {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ui-nav-icon] { transition: color 180ms ease, background-color 180ms ease; }
+  }
+}

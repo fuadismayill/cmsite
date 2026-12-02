@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   House,
-  CalendarDays,
-  BookOpen,
-  UserRound,
-  PanelLeft,
+  CalendarRange,
+  BookOpenText,
+  CircleUserRound,
+  PanelLeftOpen,
   Ellipsis,
   ChevronRight,
 } from "lucide-react";
@@ -26,21 +26,21 @@ export const routes = [
     az: "Görüş",
     en: "Appointments",
     short: "Görüş",
-    icon: CalendarDays,
+    icon: CalendarRange,
   },
   {
     href: "/meqaleler",
     az: "Məqalələr",
     en: "Articles",
     short: "Məqalələr",
-    icon: BookOpen,
+    icon: BookOpenText,
   },
   {
     href: "/kabinet",
     az: "Şəxsi kabinet",
     en: "My account",
     short: "Kabinet",
-    icon: UserRound,
+    icon: CircleUserRound,
   },
 ];
 function Brand() {
@@ -123,7 +123,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             }}
             className="mx-auto grid size-10 place-items-center rounded-xl hover:bg-accent"
           >
-            <PanelLeft size={19} />
+            <PanelLeftOpen className="size-[18px]" aria-hidden="true" />
           </button>
         </div>
         <nav className="mt-7 flex flex-1 flex-col gap-1">
@@ -141,7 +141,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                   : "text-sidebar-foreground/85 hover:translate-x-0.5 hover:bg-accent/60",
               )}
             >
-              <Icon size={18} />
+              <span data-ui-nav-icon="" aria-hidden="true"><Icon /></span>
               {!compact && t(az, en)}
             </Link>
           ))}
@@ -199,13 +199,13 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 path === href ? "text-primary" : "text-muted-foreground",
               )}
             >
-              <Icon size={20} />
+              <span data-ui-nav-icon="" aria-hidden="true"><Icon /></span>
               {t(short, en)}
             </Link>
           ))}
           <Dialog open={more} onOpenChange={setMore}>
             <DialogTrigger className="flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] text-muted-foreground">
-              <Ellipsis size={20} />
+              <span data-ui-nav-icon="" aria-hidden="true"><Ellipsis /></span>
               {t("Daha çox", "More")}
             </DialogTrigger>
             <DialogContent className="workspace-more-sheet">

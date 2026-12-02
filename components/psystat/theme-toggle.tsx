@@ -3,7 +3,7 @@
 import { useLang } from "@/lib/psystat/i18n"
 
 import { useEffect, useState } from "react"
-import { Moon, Sun } from "lucide-react"
+import { MoonStar, SunMedium } from "lucide-react"
 import { HeaderIconButton } from "@/components/psystat/header-icon-button"
 
 export function ThemeToggle() {
@@ -48,7 +48,7 @@ export function ThemeToggle() {
 
   return (
     <HeaderIconButton onClick={toggleTheme} aria-label={isDark ? t("Gündüz rejiminə keç", "Switch to light mode") : t("Gecə rejiminə keç", "Switch to dark mode")} title={isDark ? t("Gündüz rejimi", "Light mode") : t("Gecə rejimi", "Dark mode")}>
-      {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+      {isDark ? <SunMedium aria-hidden="true" /> : <MoonStar aria-hidden="true" />}
     </HeaderIconButton>
   )
 }
