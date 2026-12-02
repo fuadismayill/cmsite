@@ -9,7 +9,7 @@ export const HeaderIconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttribut
       type={type}
       data-fill-target=""
       className={cn(
-        "inline-grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground shadow-xs outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[18px]",
+        "cm-prism-icon inline-grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-foreground shadow-xs outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[18px]",
         className,
       )}
       {...props}

@@ -231,3 +231,87 @@
   .portal-enter { animation: portal-enter 240ms ease-out both; }
   @keyframes portal-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 }
+
+/* Prism accents shared by CM and CM Lab. */
+@media screen {
+  :root {
+    --cm-prism-edge: linear-gradient(125deg, #70d7db, #a093ff 44%, #f38986 79%, #efbf81);
+    --cm-prism-fill: linear-gradient(112deg, #b4eff1 0%, #cdc2ff 43%, #f7b3bd 78%, #f5cf9f 100%);
+    --cm-prism-ink: #241a31;
+    --cm-prism-glow: 0 2px 7px #8a75cb38, 0 4px 14px #e97d902c;
+    --cm-prism-nav: color-mix(in srgb, #b0a1ed 28%, var(--card));
+    --cm-prism-hero:
+      radial-gradient(ellipse at 92% 12%, #a1e1eb99, transparent 57%),
+      radial-gradient(ellipse at 82% 90%, #d0c1fbaf, transparent 64%),
+      radial-gradient(ellipse at 100% 100%, #ffb6a4bf, transparent 74%);
+  }
+
+  :root.dark {
+    --cm-prism-glow: 0 2px 9px #a68cff58, 0 4px 18px #f4869433;
+    --cm-prism-nav: color-mix(in srgb, #6c5ea3 40%, var(--card));
+    --cm-prism-hero:
+      radial-gradient(ellipse at 95% 8%, #28757c78, transparent 55%),
+      radial-gradient(ellipse at 82% 90%, #6652a684, transparent 62%),
+      radial-gradient(ellipse at 100% 100%, #a5516b60, transparent 79%);
+  }
+
+  :root:not([data-theme="newyear"]) .cm-prism-hero {
+    background-color: var(--card);
+    background-image: linear-gradient(95deg, var(--card) 5%, color-mix(in srgb, var(--card) 82%, transparent) 43%, transparent 78%), var(--cm-prism-hero);
+    background-size: 100% 100%, 115% 115%, 118% 118%, 115% 115%;
+    background-position: left center, right top, right bottom, right bottom;
+  }
+
+  :root:not([data-theme="newyear"]) .cm-prism-slider,
+  :root:not([data-theme="newyear"]) .cm-prism-action {
+    background-image: var(--cm-prism-fill);
+    background-size: 170% 100%;
+    background-position: 35% center;
+    box-shadow: var(--cm-prism-glow);
+  }
+
+  :root:not([data-theme="newyear"]) .cm-prism-action,
+  :root:not([data-theme="newyear"]) .cm-prism-track button[aria-pressed="true"] {
+    color: var(--cm-prism-ink);
+  }
+
+  :root:not([data-theme="newyear"]) .cm-prism-outline:hover,
+  :root:not([data-theme="newyear"]) .cm-prism-outline:focus-visible,
+  :root:not([data-theme="newyear"]) .cm-prism-icon:hover,
+  :root:not([data-theme="newyear"]) .cm-prism-icon:focus-visible {
+    border-color: transparent;
+    background: linear-gradient(var(--card), var(--card)) padding-box, var(--cm-prism-edge) border-box;
+    color: var(--foreground);
+    box-shadow: var(--cm-prism-glow);
+  }
+
+  :root:not([data-theme="newyear"]) .cm-prism-nav[aria-current="page"] {
+    background: linear-gradient(120deg, var(--cm-prism-nav), transparent);
+    box-shadow: inset 0 -1px 0 #9a87e489, 0 3px 10px #8a75cb28;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-theme="newyear"]) .cm-prism-hero {
+      animation: cm-prism-drift 9s ease-in-out 2 alternate both;
+    }
+
+    :root:not([data-theme="newyear"]) .cm-prism-action:not(:disabled):hover {
+      background-position: 90% center;
+    }
+  }
+
+  :root:not([data-theme="newyear"]) .cm-prism-dock-slider {
+    background: linear-gradient(120deg, var(--cm-prism-nav), color-mix(in srgb, #eea2b2 20%, var(--card)));
+    box-shadow: inset 0 -1px 0 #9a87e479;
+  }
+
+  :root:not([data-theme="newyear"]) .winter-dock .cm-prism-nav[aria-current="page"] {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  @keyframes cm-prism-drift {
+    from { background-position: left center, right top, right bottom, right bottom; }
+    to { background-position: left center, 74% 18%, 92% 65%, right top; }
+  }
+}

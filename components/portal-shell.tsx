@@ -134,7 +134,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               title={t(az, en)}
               aria-current={path === href ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all",
+                "cm-prism-nav flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-all",
                 compact && "justify-center",
                 path === href
                   ? "border-l-2 border-primary bg-primary/15 text-sidebar-accent-foreground shadow-sm dark:text-primary"
@@ -181,7 +181,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         <div className="relative isolate grid grid-cols-5">
           <span
             aria-hidden="true"
-            className="absolute inset-y-0 left-0 -z-10 w-1/5 rounded-full bg-primary/15 transition-transform motion-reduce:transition-none"
+            className="absolute inset-y-0 left-0 -z-10 w-1/5 rounded-full bg-primary/15 cm-prism-dock-slider transition-transform motion-reduce:transition-none"
             style={{
               transform:
                 "translateX(" +
@@ -195,7 +195,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               href={href}
               aria-current={href === path ? "page" : undefined}
               className={cn(
-                "flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium",
+                "cm-prism-nav flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium",
                 path === href ? "text-primary" : "text-muted-foreground",
               )}
             >

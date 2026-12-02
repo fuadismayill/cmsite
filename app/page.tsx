@@ -23,7 +23,7 @@ export default function Home() {
   ];
   return (
     <div className="mx-auto grid max-w-6xl gap-12 pb-6 sm:gap-16">
-      <section className="relative isolate overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-primary/18 px-6 py-10 sm:px-12 sm:py-16">
+      <section className="cm-prism-hero relative isolate overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-primary/18 px-6 py-10 sm:px-12 sm:py-16">
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/2 -z-10 aspect-square w-[35rem] -translate-y-1/2 rounded-full border border-primary/15 bg-primary/5 ring-[45px] ring-primary/5 after:absolute after:inset-20 after:rounded-full after:border after:border-primary/20 lg:right-[-10rem]" />
         <div className="max-w-2xl">
           <p className="mb-5 text-sm font-semibold text-primary">{t("Psixoloq · Çinarə Məmmədova","Psychologist · Chinara Mammadova")}</p>

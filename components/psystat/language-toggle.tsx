@@ -20,10 +20,10 @@ export function LanguageToggle() {
 
   return (
     <div role="group" aria-label={t("Dil seçimi", "Language selection")}
-      className="inline-flex shrink-0 rounded-full bg-muted p-1 ring-1 ring-inset ring-border">
+      className="cm-prism-track inline-flex shrink-0 rounded-full bg-muted p-1 ring-1 ring-inset ring-border">
       <div className="relative isolate grid grid-cols-2">
         <span aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-0 left-0 -z-10 w-1/2 rounded-full bg-card shadow-sm ring-1 ring-inset ring-primary/25 transition-transform duration-200 ease-out motion-reduce:transition-none ${lang === "en" ? "translate-x-full" : "translate-x-0"}`} />
+          className={`cm-prism-slider pointer-events-none absolute inset-y-0 left-0 -z-10 w-1/2 rounded-full bg-card shadow-sm ring-1 ring-inset ring-primary/25 transition-transform duration-200 ease-out motion-reduce:transition-none ${lang === "en" ? "translate-x-full" : "translate-x-0"}`} />
         {languages.map(({ code, label }) => (
           <button key={code} type="button" lang={code} aria-label={label} title={label}
             aria-pressed={lang === code} onClick={() => selectLanguage(code)}
