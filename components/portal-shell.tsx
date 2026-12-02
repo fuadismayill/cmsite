@@ -51,7 +51,7 @@ function Brand() {
       className="relative inline-flex items-baseline whitespace-nowrap text-[22px] leading-none tracking-tight"
       style={{ fontFamily: "Montserrat Variable, sans-serif" }}
     >
-      <b className="font-extrabold text-[#1f3556] dark:text-[#fbe4ea]">CM</b>
+      <b className="font-extrabold text-[#1f3556] dark:text-[#e2d7ff]">CM</b>
       <NewYearHat />
     </Link>
   );
