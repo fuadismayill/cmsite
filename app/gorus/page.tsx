@@ -1,4 +1,5 @@
 "use client";
+import {Waitlist} from "@/components/care"
 import { useEffect, useState, type FormEvent } from "react";
 import { database } from "@/lib/portal";
 import { Screen, Panel, fieldStyle } from "@/components/portal-content";
@@ -104,6 +105,7 @@ export default function Booking() {
                !slots.length ? <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{t("Hazırda seçim üçün boş saat yoxdur.","There are no available times right now.")}</p> :
                <div className="flex flex-wrap gap-2">{slots.map(slot=><Button key={slot} type="button" aria-pressed={selected===slot} variant={selected===slot?"default":"outline"} onClick={()=>{setSelected(slot);sessionStorage.setItem("cm-selected-slot",slot);setReview(null);setStatus("")}}>{new Date(slot).toLocaleString(lang,{timeZone:"Asia/Baku",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</Button>)}</div>}
             </fieldset>
+          {signedIn && <Waitlist key={signedIn} email={signedIn}/>}
           {signedIn===null ? <p role="status">{t("Hesab yoxlanılır…","Checking your account…")}</p> : !signedIn ? (
             <div className="grid gap-3 border-t pt-4">
               <p className="text-sm text-muted-foreground">{t("Sorğunu göndərmək üçün hesabınıza daxil olun.","Sign in to send your request.")}</p>

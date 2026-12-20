@@ -1,4 +1,5 @@
 "use client";
+import {Care,Passkey,Countdown,GoogleCalendar} from "@/components/care"
 import { useEffect, useState, type FormEvent } from "react";
 import { CalendarRange, ChevronDown, ClipboardCheck, Clock, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -254,7 +255,7 @@ export default function Account() {
             </Button>
           </div>
           {nextVisit && <Panel title={t("Növbəti görüş","Next appointment")}>
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">{date(nextVisit.scheduled_at??nextVisit.requested_at)}</p><p className="text-sm font-medium text-primary">{states[nextVisit.status]}</p></div><a className={buttonVariants({variant:"outline"})} href={"#gorus-"+nextVisit.id}>{t("Görüşü idarə et","Manage appointment")}</a></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">{date(nextVisit.scheduled_at??nextVisit.requested_at)}</p><p className="text-sm font-medium text-primary">{states[nextVisit.status]}</p>{nextVisit.status==="confirmed" && <Countdown date={nextVisit.scheduled_at??nextVisit.requested_at}/>} </div><a className={buttonVariants({variant:"outline"})} href={"#gorus-"+nextVisit.id}>{t("Görüşü idarə et","Manage appointment")}</a></div>
           </Panel>}
           <nav aria-label={t("Kabinet bölmələri","Account sections")} className="flex flex-wrap gap-2">
             <a href="#gorusler" className={buttonVariants({variant:"outline"})}>{t("Görüşlərim","My appointments")}</a>
@@ -262,6 +263,7 @@ export default function Account() {
             <a href="#ilk-gorus" className={buttonVariants({variant:"outline"})}>{t("İlk görüş məlumatları","First visit details")}</a>
           </nav>
           <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2">
+            <div className="xl:col-span-2"><Care key={user.id} uid={user.id} events={[...(own?.results??[]).map(i=>date(i.published_at)+" · "+i.title),...(own?.visits??[]).map(v=>date(v.scheduled_at??v.requested_at)+" · "+states[v.status])]}/></div>
             <section id="neticeler" className="min-w-0 scroll-mt-36"><Panel title={t("Nəticələrim", "My results")}>
               {own?.results.length ? own.results.map(r => (
                 <details key={r.id} className="group rounded-2xl border bg-gradient-to-br from-card to-primary/5">
@@ -303,7 +305,8 @@ export default function Account() {
                         <strong className={"rounded-full px-2.5 py-1 text-xs "+tone}>{states[v.status] ?? v.status}</strong>
                         <span className="flex items-start gap-2 text-sm text-muted-foreground"><Clock size={16} className="mt-0.5 shrink-0" aria-hidden="true"/>{date(when)}</span>
                         {day.getTime()>Date.now() && ["requested","confirmed","proposed"].includes(v.status) && <div className="flex flex-wrap gap-2">
-                          {v.status==="confirmed" && <Button variant="outline" size="sm" onClick={()=>addToCalendar(v)}>{t("Təqvimə əlavə et","Add to calendar")}</Button>}
+                          {v.status==="confirmed" && <Button variant="outline" size="sm" onClick={()=>addToCalendar(v)}>Apple Calendar (.ics)</Button>}
+                          {v.status==="confirmed" && <GoogleCalendar date={v.scheduled_at??v.requested_at}/>} 
                           <Button variant="ghost" size="sm" disabled={busy} onClick={()=>cancelVisit(v.id)}>{t("Ləğv et","Cancel")}</Button>
                         </div>}
                         {v.status==="confirmed" && day.getTime()>Date.now() && <div className="grid w-full gap-2">
@@ -357,6 +360,7 @@ export default function Account() {
             }
           >
             {notice}
+            {!registration && <Passkey/>}
             <form key={String(registration)} className="grid gap-4" onSubmit={authenticate}>
               <label className={fieldStyle}>
                 {t("E-poçt", "Email")}
