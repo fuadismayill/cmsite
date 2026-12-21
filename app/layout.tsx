@@ -3,6 +3,8 @@ import "@fontsource-variable/noto-sans";
 import "@fontsource-variable/montserrat";
 import "./globals.css";
 import "./newyear.css";
+import "./journal.css";
+import {entries} from "@/lib/public-content";
 import { LangProvider } from "@/lib/psystat/i18n";
 import { PortalShell } from "@/components/portal-shell";
 import { ButtonFillEffect } from "@/components/psystat/button-fill-effect";
@@ -18,7 +20,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: "#fbf1f3",
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const {items}=await entries()
+  const links=items.filter(item=>["service","social","contact"].includes(item.kind))
   return (
     <html lang="az" suppressHydrationWarning>
       <head>
@@ -30,7 +34,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body className="antialiased">
         <LangProvider>
-          <PortalShell>{children}</PortalShell>
+          <PortalShell links={links}>{children}</PortalShell>
         </LangProvider>
         <ButtonFillEffect />
         <Analytics />
