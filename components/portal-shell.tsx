@@ -7,7 +7,7 @@ import {
   CalendarRange,
   BookOpenText,
   CircleUserRound,
-  Menu, SlidersHorizontal,
+  Menu, Globe2, ArrowUp,
 } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,7 @@ import { NewYearToggle } from "./psystat/newyear-toggle";
 import { NewYearHat } from "./psystat/newyear-decor";
 import { LanguageToggle } from "./psystat/language-toggle";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./ui/dialog";
+import packageInfo from "../package.json";
 import { buttonVariants } from "@/components/ui/button";
 import type {Entry} from "@/lib/public-content";
 import { database } from "@/lib/portal";
@@ -50,7 +51,7 @@ function Brand() {
     <Link
       href="/"
       aria-label="Çinarə Məmmədova"
-      className="relative inline-flex items-baseline whitespace-nowrap text-[22px] leading-none tracking-tight"
+      className="relative inline-flex items-baseline whitespace-nowrap text-[26px] leading-none tracking-tight"
       style={{ fontFamily: "Montserrat Variable, sans-serif" }}
     >
       <b className="font-extrabold text-[#1f3556] dark:text-[#e2d7ff]">CM</b>
@@ -101,7 +102,8 @@ export function PortalShell({ children,links }: { children: React.ReactNode;link
     ["/suallar",t("Tez-tez verilən suallar","FAQ")],
     ["/qaydalar",t("Görüş qaydaları","Policies")]
   ]
-  const navigation=([href,label]:string[])=><Link key={href} onClick={()=>setMore(false)} aria-current={path===href?"page":undefined} className="py-1.5 hover:underline aria-[current=page]:underline underline-offset-4" href={href}>{label}</Link>
+  const accountLabel = signedIn ? t("Kabinetim", "My account") : t("Daxil ol", "Sign in")
+  const navigation=([href,label]:string[])=><Link key={href} onClick={()=>setMore(false)} aria-current={path===href||path.startsWith(href+"/")?"page":undefined} className="inline-flex min-h-10 items-center rounded-lg transition-colors hover:text-primary aria-[current=page]:text-primary" href={href}>{label}</Link>
   const settings = (
     <div className="cm-settings">
       <div className="flex items-center justify-between">
@@ -120,30 +122,39 @@ export function PortalShell({ children,links }: { children: React.ReactNode;link
   );
   if (path === "/respond") return <>{children}</>
   return (
-    <div className="min-h-dvh bg-background text-foreground">
+    <div id="top" tabIndex={-1} className="min-h-dvh outline-none bg-background text-foreground">
       <div className="flex min-h-dvh flex-col">
-        <header className="workspace-topbar sticky z-30 border-b border-border/60 bg-background/90 backdrop-blur-xl">
-          <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-card focus:p-4">
+          {t("Məzmuna keç","Skip to content")}
+        </a>
+        <header className="workspace-topbar sticky z-30 px-3 pt-3 sm:px-6">
+          <div className="cm-masthead">
             <Brand/>
             <nav aria-label={t("Əsas menyu","Main menu")} className="hidden items-center gap-6 text-sm font-medium lg:flex">
               {main.slice(0,2).map(navigation)}
-              <details className="group relative" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}
-                onKeyDown={e=>{if(e.key==="Escape")e.currentTarget.open=false}}>
-                <summary className="flex cursor-pointer list-none items-center gap-1">{main[2][1]} <ChevronDown size={14} className="transition-transform group-open:rotate-180"/></summary>
-                <div className="absolute left-0 top-full mt-4 grid w-72 gap-1 rounded-2xl border bg-card p-4 shadow-xl" onClick={e=>{const menu=e.currentTarget.closest("details");if(menu)menu.open=false}}>
-                  {navigation(main[2])}
-                  {services.map(i=>navigation(["/xidmetler/"+i.id,t(i.title,i.title_en||i.title)]))}
-                  <hr/>{guide.slice(0,2).map(navigation)}
-                </div>
-              </details>
-              {navigation(main[3])}
-            </nav>
-            <div className="flex items-center gap-2">
-              <Link className={buttonVariants({variant:"ghost",className:"hidden! lg:inline-flex!"})} href="/kabinet">{signedIn?t("Kabinetim","My account"):t("Şəxsi kabinet","Account")}</Link>
-              {path!=="/gorus"&&<Link className={buttonVariants({size:"sm",className:"hidden! lg:inline-flex!"})} href="/gorus">{t("Görüş al","Book a meeting")} <ArrowUpRight/></Link>}
               <Popover.Root>
-                <Popover.Trigger aria-label={t("Dil və görünüş","Language and appearance")} className="cm-menu-button hidden lg:inline-flex">
-                  <SlidersHorizontal size={16}/>{lang.toUpperCase()}<ChevronDown size={14}/>
+                <Popover.Trigger className="inline-flex min-h-11 items-center gap-1 rounded-lg hover:text-primary aria-expanded:text-primary">
+                  {main[2][1]} <ChevronDown size={14} aria-hidden/>
+                </Popover.Trigger>
+                <Popover.Portal>
+                  <Popover.Positioner side="bottom" align="start" sideOffset={14} className="z-50">
+                    <Popover.Popup className="cm-popover cm-services-menu" aria-label={main[2][1]}>
+                      {[main[2], ...services.map(i=>["/xidmetler/"+i.id,t(i.title,i.title_en||i.title)]), ...guide.slice(0,2)].map(([href,label])=>
+                        <Popover.Close key={href} render={<Link href={href}/>} nativeButton={false}>
+                          {label}<ArrowUpRight size={15} aria-hidden/>
+                        </Popover.Close>
+                      )}
+                    </Popover.Popup>
+                  </Popover.Positioner>
+                </Popover.Portal>
+              </Popover.Root>
+              {navigation(main[3])}
+              {navigation(guide[2])}
+            </nav>
+            <div className="flex items-center gap-1 sm:gap-2">
+              <Popover.Root>
+                <Popover.Trigger aria-label={t("Dil və görünüş","Language and appearance")} className="cm-display-trigger">
+                  <Globe2 size={17} aria-hidden/>{lang.toUpperCase()}
                 </Popover.Trigger>
                 <Popover.Portal>
                   <Popover.Positioner side="bottom" align="end" sideOffset={12} className="z-50">
@@ -154,37 +165,64 @@ export function PortalShell({ children,links }: { children: React.ReactNode;link
                   </Popover.Positioner>
                 </Popover.Portal>
               </Popover.Root>
+              <Link className="cm-account-link" aria-current={path==="/kabinet"?"page":undefined} href="/kabinet">
+                <CircleUserRound size={18} aria-hidden/>{accountLabel}
+              </Link>
+              <Link className={buttonVariants({className:"hidden! min-h-11 px-5! lg:inline-flex!"})} href="/gorus">
+                {t("Görüş al","Book a meeting")} <ArrowUpRight aria-hidden/>
+              </Link>
               <Dialog open={more} onOpenChange={setMore}>
-                <DialogTrigger aria-label={t("Menyu","Menu")} className="cm-menu-button inline-flex lg:hidden"><Menu size={18}/>{t("Menyu","Menu")}</DialogTrigger>
+                <DialogTrigger aria-label={t("Menyu","Menu")} className="grid size-11 place-items-center rounded-full bg-muted lg:hidden"><Menu size={20}/></DialogTrigger>
                 <DialogContent className="workspace-more-sheet max-h-[85dvh] overflow-y-auto">
                   <DialogTitle className="cm-serif text-3xl">{t("Menyu","Menu")}</DialogTitle>
                   <nav aria-label={t("Əsas menyu","Main menu")} className="cm-menu-links">
-                    {[...main.slice(0,2),...guide].map(navigation)}
+                    {[...main,...guide].map(navigation)}
                   </nav>
-                  <div>
-                    <h3 className="cm-kicker">{t("Dil və görünüş","Language and appearance")}</h3>
-                    {settings}
-                  </div>
+                  <Link className={buttonVariants({className:"min-h-11"})} href="/gorus" onClick={()=>setMore(false)}>
+                    {t("Görüş al","Book a meeting")} <ArrowUpRight aria-hidden/>
+                  </Link>
                 </DialogContent>
               </Dialog>
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
+        <main id="content" tabIndex={-1} className="mx-auto scroll-mt-24 outline-none w-full min-w-0 max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
           {children}
         </main>
-        <footer className="mt-12 border-t px-6 pt-10 pb-[calc(6rem+env(safe-area-inset-bottom))] text-sm lg:pb-10">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 md:grid-cols-4">
-            <div className="col-span-2 md:col-span-1"><Brand/><p className="mt-3">Çinarə Məmmədova</p><p className="mt-2 text-muted-foreground">CM · {new Date().getFullYear()}</p></div>
-            <nav className="grid content-start">{main.map(navigation)}</nav>
-            <nav className="grid content-start">{guide.map(navigation)}</nav>
-            <div className="col-span-2 grid content-start break-words md:col-span-1">
-              {navigation(["/gorus",t("Görüş al","Book a meeting")])}
-              {navigation(["/kabinet",t("Şəxsi kabinet","Account")])}
-              {contacts.map(i=><div key={i.id} className="mt-3">
-                <p className="text-xs text-muted-foreground">{t(i.title,i.title_en||i.title)}</p>
-                {i.link&&i.link.startsWith("https://")?<a target="_blank" rel="noreferrer" className="underline underline-offset-4" href={i.link}>{t(i.body,i.body_en||i.body)} ↗</a>:t(i.body,i.body_en||i.body)}
-              </div>)}
+        <footer className="cm-colophon">
+          <div className="mx-auto max-w-[69rem]">
+            <div className="flex flex-wrap items-center justify-between gap-5 border-b pb-7">
+              <div>
+                <p className="cm-kicker">{t("Psixoloq","Psychologist")}</p>
+                <p className="cm-serif mt-2 text-[clamp(1.85rem,5vw,4rem)]">Çinarə Məmmədova</p>
+              </div>
+              <Link className={buttonVariants({className:"min-h-12 px-6!"})} href="/gorus">
+                {t("Görüş üçün vaxt seç","Choose a time")} <ArrowUpRight aria-hidden/>
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-x-5 gap-y-7 py-8 md:grid-cols-[1fr_1fr_1.25fr]">
+              <nav aria-label={t("Tanışlıq","Explore")}>
+                <h2>{t("Tanışlıq","Explore")}</h2>
+                {main.map(navigation)}
+              </nav>
+              <nav aria-label={t("Görüş haqqında","Appointments")}>
+                <h2>{t("Görüş haqqında","Appointments")}</h2>
+                {guide.map(navigation)}
+              </nav>
+              <div className="col-span-2 min-w-0 md:col-span-1">
+                <h2>{t("Əlaqə və kabinet","Contact and account")}</h2>
+                {navigation(["/kabinet",signedIn?accountLabel:t("Şəxsi kabinet","Account")])}
+                {contacts.map(i=><div key={i.id} className="mt-3 [overflow-wrap:anywhere]">
+                  <p className="text-xs text-muted-foreground">{t(i.title,i.title_en||i.title)}</p>
+                  {i.link?.startsWith("https://") ? <a target="_blank" rel="noreferrer" className="inline-block py-2 hover:underline" href={i.link}>{t(i.body,i.body_en||i.body)} ↗</a> : t(i.body,i.body_en||i.body)}
+                </div>)}
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">
+              <span>© {new Date().getFullYear()} CM <span className="ml-2 border-l pl-3 tabular-nums">v{packageInfo.version}</span></span>
+              <a href="#top" className="inline-flex min-h-11 items-center gap-2 font-medium hover:text-foreground">
+                {t("Yuxarı","Back to top")}<ArrowUp size={16} aria-hidden/>
+              </a>
             </div>
           </div>
         </footer>

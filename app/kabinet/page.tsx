@@ -1,8 +1,10 @@
 "use client";
 import {Care,Passkey,Countdown,GoogleCalendar} from "@/components/care"
 import { useEffect, useState, type FormEvent } from "react";
-import { CalendarDays, UserRound, Bell, LogOut, RefreshCw, ChevronDown, ClipboardCheck, Clock, ArrowUpRight } from "lucide-react";
+import { SocialLogin } from "@/components/social-login";
+import { Eye, EyeOff, CalendarDays, UserRound, Bell, LogOut, RefreshCw, ChevronDown, ClipboardCheck, Clock, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Popover } from "@base-ui/react/popover";
 import type { User } from "@supabase/supabase-js";
 import { database } from "@/lib/portal";
@@ -28,11 +30,19 @@ export default function Account() {
   const { t, lang } = useLang();
   const [user, setUser] = useState<User | null | undefined>(),
     [record, setRecord] = useState<Cabinet | null>(null),
-    [registration, setRegistration] = useState(false),
+    [visible, setVisible] = useState(false),
+
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
     [reload, refresh] = useState(0);
   useEffect(() => {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const query = new URLSearchParams(location.search);
+    const failed = hash.has("error") || query.has("error");
+    if (failed) {
+      setMessage("callback");
+      history.replaceState(null, "", "/kabinet");
+    }
     const { data } = database().auth.onAuthStateChange((_, session) =>
       setUser(session?.user ?? null),
     );
@@ -44,7 +54,17 @@ export default function Account() {
     };
   }, []);
   const [recipient,setRecipient]=useState("");
-  useEffect(()=>{setRegistration(new URLSearchParams(location.search).get("mode")==="register")},[]);
+  const params = useSearchParams();
+  const registration = params.get("mode") === "register";
+  function switchMode() {
+    const url = new URL(location.href);
+    if (registration) url.searchParams.delete("mode");
+    else url.searchParams.set("mode", "register");
+    history.replaceState(null, "", url.pathname + url.search);
+    setVisible(false);
+    setMessage("");
+  }
+  useEffect(() => { setVisible(false); }, [registration]);
   const uid = user?.id;
   useEffect(() => {
     let active = true;
@@ -122,7 +142,7 @@ export default function Account() {
           : await auth.signInWithPassword({ email, password });
       if(r.error){setMessage(r.error.status===429?'limit':r.error.code==='email_not_confirmed'?'confirm':r.error.code==='weak_password'?'weak':r.error.code==='invalid_credentials'?'credentials':'error');return}
       form.reset();
-      if (!r.data.session) setMessage("confirm"); else if(new URLSearchParams(location.search).get("next")==="gorus")location.assign("/gorus");
+      if (!r.data.session) setMessage("confirm");
     } catch {
       setMessage("error");
     } finally {
@@ -130,6 +150,7 @@ export default function Account() {
     }
   }
   const messages: Record<string, string> = {
+    callback: t("Giriş tamamlanmadı. Yenidən cəhd edin və ya e-poçtla daxil olun.", "Sign-in was not completed. Try again or use email."),
     intake_saved:t("İlk görüş məlumatları saxlanıldı.","First visit details saved."),
     credentials:t("E-poçtu və şifrəni yoxlayıb yenidən daxil olun.","Check your email and password and sign in again."),
     limit:t("E-poçt göndərmə limitinə çatılıb. Bir müddət sonra yenidən yoxlayın.","Email rate limit reached. Try again later."),
@@ -223,7 +244,20 @@ export default function Account() {
     new Date(s).toLocaleString(lang === "az" ? "az-AZ" : "en-GB");
   const own = uid && record?.owner === uid ? record : null;
   const nextVisit=own?.visits.filter(visit=>["confirmed","requested","proposed"].includes(visit.status)&&new Date(visit.scheduled_at??visit.requested_at).getTime()>Date.now()).sort((a,b)=>Date.parse(a.scheduled_at??a.requested_at)-Date.parse(b.scheduled_at??b.requested_at))[0];
-  useEffect(()=>{if(uid&&new URLSearchParams(location.search).get("next")==="gorus")location.replace("/gorus")},[uid]);
+  useEffect(() => {
+    if (user === undefined) return;
+    const saved = sessionStorage.getItem("cm-oauth");
+    sessionStorage.removeItem("cm-oauth");
+    if (!uid) return;
+    let booking = new URLSearchParams(location.search).get("next") === "gorus";
+    if (saved) {
+      try {
+        const attempt = JSON.parse(saved);
+        booking ||= attempt.booking === true && Date.now() - attempt.started < 15 * 60_000;
+      } catch { /* Ignore invalid session data. */ }
+    }
+    if (booking) location.replace("/gorus");
+  }, [user, uid]);
   return (
     <Screen
       title={t("Şəxsi kabinet", "My account")}
@@ -375,11 +409,9 @@ export default function Account() {
             {notice}
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b pb-4 text-sm">
               {registration?t("Hesabınız var?","Already registered?"):t("İlk dəfə buradasınız?","New here?")}
-              <button type="button" disabled={busy} className="cm-text-link" onClick={()=>{
-                setRegistration(!registration)
-                setMessage("")
-              }}>{registration?t("Daxil ol","Sign in"):t("Qeydiyyatdan keç","Create an account")} ↗</button>
+              <button type="button" disabled={busy} className="cm-text-link" onClick={switchMode}>{registration?t("Daxil ol","Sign in"):t("Qeydiyyatdan keç","Create an account")} <ArrowUpRight className="inline size-4" aria-hidden/></button>
             </div>
+            <SocialLogin disabled={busy}/>
             <form key={String(registration)} className="grid gap-4" onSubmit={authenticate}>
               <label className={fieldStyle}>
                 {t("E-poçt", "Email")}
@@ -387,22 +419,26 @@ export default function Account() {
                   className="h-11"
                   name="email"
                   type="email"
-                  autoComplete="email"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   required
                 />
               </label>
-              <label className={fieldStyle}>
-                {t("Şifrə", "Password")}
-                <Input
-                  className="h-11"
-                  name="password"
-                  type="password"
-                  autoComplete={
-                    registration ? "new-password" : "current-password"
-                  }
-                  required
-                />
-              </label>
+              <div className={fieldStyle}>
+                <label htmlFor="account-password">{t("Şifrə", "Password")}</label>
+                <div className="relative">
+                  <Input id="account-password" className="h-11 pr-12" name="password"
+                    type={visible ? "text" : "password"}
+                    autoComplete={registration ? "new-password" : "current-password"}
+                    required />
+                  <button type="button" className="absolute inset-y-0 right-0 grid size-11 place-items-center rounded-full"
+                    aria-label={visible ? t("Şifrəni gizlət","Hide password") : t("Şifrəni göstər","Show password")}
+                    onClick={() => setVisible(!visible)}>
+                    {visible ? <EyeOff size={18} aria-hidden/> : <Eye size={18} aria-hidden/>}
+                  </button>
+                </div>
+              </div>
               <Button type="submit" disabled={busy}>
                 {registration
                   ? t("Qeydiyyatdan keç", "Register")
