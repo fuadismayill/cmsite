@@ -1,6 +1,7 @@
 "use client"
 import {useEffect,useState} from "react"
 import {useLang} from "@/lib/psystat/i18n"
+import {Surveys} from "./surveys"
 import {database} from "@/lib/portal"
 import {Button,buttonVariants} from "./ui/button"
 import {Progress,type Entry} from "./progress-history"
@@ -94,12 +95,22 @@ export function Care({uid,events}:{uid:string;events:string[]}){
  const date=(s:string)=>new Date(s).toLocaleString(lang)
  const device=(s:string|null)=>s?.match(/iPhone|iPad|Android|Windows|Macintosh|Linux/i)?.[0]??t("Cihaz","Device")
  return <div className={card}>
+ <Surveys key={uid} assigned/>
+ <Privacy key={"privacy"+uid} uid={uid}/>
  <Progress items={items}/>
  <details><summary className="cursor-pointer font-semibold">{t("Bildirişlər","Notifications")} · {events.length+items.length}</summary>
  <ul className="mt-2 grid gap-2 text-sm">{[...events,...items.map(i=>date(i.created_at)+" · "+i.title)].map((e,i)=><li key={i}>{e}</li>)}</ul></details>
  {items.filter(i=>i.kind!=="score"||i.body).map(i=><details key={i.id} className="border-t pt-3">
  <summary className="cursor-pointer">{i.kind==="survey"?t("Sorğu","Survey"):t("Paylaşıldı","Shared")} · {i.title} {answers[i.id]&&"✓"}</summary>
  <div className="mt-3 grid gap-2"><p className="whitespace-pre-wrap break-words">{i.body}</p>
+ {i.due_at&&<time>{date(i.due_at)}</time>}
+ {i.kind==="homework"&&(i.completed_at?<p>✓ {date(i.completed_at)}</p>:<Button disabled={busy} onClick={async()=>{
+   setBusy(true)
+   const r=await db.rpc("finish_homework",{target:i.id})
+   setBusy(false)
+   show(r.error?error:t("Tapşırıq tamamlandı","Homework completed"))
+   refresh(n=>n+1)
+ }}>{t("Tapşırığı tamamladım","Mark as complete")}</Button>)}
  {i.kind==="document" && <a className="underline" download={i.title+".txt"} href={"data:text/plain;charset=utf-8,"+encodeURIComponent(i.body)}>{t("Sənədi endir","Download document")}</a>}
  {i.kind==="survey" && (answers[i.id]?<p className="whitespace-pre-wrap rounded-xl bg-muted p-3">{answers[i.id]}</p>:<form className="grid gap-2" onSubmit={async e=>{
   e.preventDefault()
@@ -115,4 +126,47 @@ export function Care({uid,events}:{uid:string;events:string[]}){
  <strong>{t("Kabinetə giriş tarixçəsi","Cabinet sign-in history")}</strong>
  {history.map((h,i)=><p key={i}>{device(h.device)} · {date(h.created_at)}</p>)}</div></details>
  <p role="status">{message}</p></div>
+}
+
+function Privacy({uid}:{uid:string}){
+  const {t}=useLang()
+  const [db]=useState(database)
+  const [pending,setPending]=useState<boolean|null>(null)
+  const [message,setMessage]=useState("")
+  const [busy,setBusy]=useState(false)
+  const issue=t("Sorğu alınmadı. Yenidən cəhd edin.","Request failed. Try again.")
+  useEffect(()=>{
+    void db.from("privacy_requests").select("account_id").eq("account_id",uid).maybeSingle().then(r=>{
+      if(r.error)setMessage(issue)
+      else setPending(Boolean(r.data))
+    })
+  },[db,uid,issue])
+  async function download(){
+    setBusy(true)
+    setMessage("")
+    const r=await db.rpc("portal_my_export")
+    setBusy(false)
+    if(r.error){setMessage(issue);return}
+    const a=document.createElement("a")
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(r.data,null,2)],{type:"application/json"}))
+    a.download="CM.json"
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  }
+  async function request(){
+    if(!pending&&!confirm(t("Məlumatlarınızın silinməsi üçün müraciət göndərilsin?","Request deletion of your data?")))return
+    setBusy(true)
+    const r=pending?await db.from("privacy_requests").delete().eq("account_id",uid):await db.from("privacy_requests").insert({account_id:uid})
+    setBusy(false)
+    if(!r.error)setPending(!pending)
+    setMessage(r.error?issue:"")
+  }
+  return <details><summary className="cursor-pointer font-semibold">{t("Məxfilik","Privacy")}</summary>
+    <div className="mt-3 grid gap-3">
+      <Button variant="outline" disabled={busy} onClick={download}>{t("Kabinet məlumatlarını endir","Download portal data")}</Button>
+      {pending&&<p>{t("Silinmə müraciəti baxışdadır.","Deletion request pending review.")}</p>}
+      <Button variant="outline" disabled={busy||pending===null} onClick={request}>{pending?t("Müraciəti geri götür","Withdraw request"):t("Silinmə üçün müraciət et","Request deletion")}</Button>
+      <p role="status">{message}</p>
+    </div>
+  </details>
 }

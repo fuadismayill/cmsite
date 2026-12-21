@@ -100,6 +100,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       </div>
     </div>
   );
+  if (path === "/respond") return <>{children}</>
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <div className="flex min-h-dvh flex-col">

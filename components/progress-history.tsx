@@ -1,6 +1,6 @@
 "use client"
 import {useLang} from "@/lib/psystat/i18n"
-export type Entry={id:string;kind:string;title:string;score:number|null;body:string;created_at:string;visible:boolean}
+export type Entry={due_at?:string;completed_at?:string;id:string;kind:string;title:string;score:number|null;body:string;created_at:string;visible:boolean}
 export function Progress({items}:{items:Entry[]}){
  const {t,lang}=useLang()
  const scores=items.filter(i=>i.kind==="score" && i.score!==null)
