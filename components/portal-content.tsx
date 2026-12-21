@@ -1,47 +1,28 @@
-"use client";
-import type { ReactNode } from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
-import { PageHero } from "./psystat/page-hero";
-import { useLang } from "@/lib/psystat/i18n";
-export function Screen({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: ReactNode;
+"use client"
+
+import type { ReactNode } from "react"
+import { PageTitle } from "./site-content"
+
+export function Screen({ title, description, children }: {
+  title: string
+  description: string
+  children: ReactNode
 }) {
-  const { t } = useLang();
   return (
-    <div className="portal-enter mx-auto grid w-full max-w-6xl gap-6 sm:gap-8">
-      <PageHero
-        eyebrow={t(
-          "Psixoloq · Çinarə Məmmədova",
-          "Psychologist · Chinara Mammadova",
-        )}
-        className="min-h-28 rounded-[1.75rem] sm:min-h-36 sm:px-8"
-        title={title}
-        description={description}
-      />
+    <div className="cm-journal cm-portal">
+      <PageTitle description={description}>{title}</PageTitle>
       {children}
     </div>
-  );
+  )
 }
-export function Panel({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+
+export function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-4">{children}</CardContent>
-    </Card>
-  );
+    <section className="cm-section">
+      <h2 className="cm-serif text-3xl sm:text-4xl">{title}</h2>
+      <div className="grid min-w-0 content-start gap-5">{children}</div>
+    </section>
+  )
 }
-export const fieldStyle = "grid gap-2 text-sm font-medium";
+
+export const fieldStyle = "grid min-w-0 gap-2 text-sm font-medium"

@@ -42,8 +42,8 @@ function SurveyCard({form}:{form:Survey}){
     if(!q.when||visible.some(p=>p.key===q.when&&answers[p.key]===q.equals))visible.push(q)
   }
   const filled=visible.filter(q=>String(answers[q.key]??"").trim()).length
-  if(state==="done")return <p role="status" className="rounded-2xl border bg-card p-6">✓ {form.title} · {t("Cavabınız qeydə alındı.","Response recorded.")}</p>
-  return <form className="grid gap-6 rounded-3xl border bg-card p-5 sm:p-8" onSubmit={async e=>{
+  if(state==="done")return <p role="status" className="cm-notice">✓ {form.title} · {t("Cavabınız qeydə alındı.","Response recorded.")}</p>
+  return <form className="cm-survey grid min-w-0 gap-7" onSubmit={async e=>{
     e.preventDefault()
     if(state==="busy")return
     setState("busy")
@@ -52,15 +52,15 @@ function SurveyCard({form}:{form:Survey}){
     if(!error)navigator.vibrate?.(15)
   }}>
     <header className="grid gap-2">
-      <h2 className="text-xl font-semibold">{form.title}</h2>
+      <h2 className="cm-serif text-3xl">{form.title}</h2>
       {form.anonymous&&<p className="text-sm">{t("Anonim sorğu. Şəxsi məlumat yazmayın.","Anonymous survey. Avoid identifying details.")}</p>}
       {form.deadline&&<time>{t("Son tarix","Due")} · {new Date(form.deadline).toLocaleString()}</time>}
       <label className="flex items-center gap-3 text-sm"><progress className="w-full accent-primary" value={filled} max={visible.length}/>{filled}/{visible.length}</label>
     </header>
     {visible.map((q,i)=><fieldset key={q.key} disabled={state==="busy"} className="grid min-w-0 gap-2">
       <legend className="mb-3 font-medium">{i+1}. {q.prompt}</legend>
-      {q.kind==="text"?<textarea required maxLength={2000} className="rounded-xl border bg-background p-3" aria-label={q.prompt} value={answers[q.key]??""} onChange={e=>setAnswers({...answers,[q.key]:e.target.value})}/>:
-      q.options.map((option,index)=><label key={index} className="flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors has-checked:border-primary has-checked:bg-primary/10">
+      {q.kind==="text"?<textarea required maxLength={2000} className="min-w-0 border-b bg-transparent py-3" aria-label={q.prompt} value={answers[q.key]??""} onChange={e=>setAnswers({...answers,[q.key]:e.target.value})}/>:
+      q.options.map((option,index)=><label key={index} className="flex cursor-pointer items-center gap-3 border-b py-3 transition-colors has-checked:border-primary has-checked:font-semibold">
         <input type="radio" required className="accent-primary" name={q.key} checked={answers[q.key]===index+1} onChange={()=>setAnswers({...answers,[q.key]:index+1})}/>{option}
       </label>)}
     </fieldset>)}

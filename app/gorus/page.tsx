@@ -89,20 +89,20 @@ export default function Booking() {
   }
   return (
     <Screen
-      title={t("Görüş üçün müraciət", "Request an appointment")}
+      title={t("Görüş al", "Book a meeting")}
       description={t(
-        "İstədiyiniz vaxtı bildirin. Sorğunuza baxıldıqdan sonra sizinlə əlaqə saxlanılacaq.",
-        "Choose a preferred time. You will be contacted after your request is reviewed.",
+        "Sizə uyğun vaxtı seçin. Görüşün təsdiqini və ya yeni vaxt təklifini şəxsi kabinetdə görəcəksiniz.",
+        "Choose a time. Check your account for confirmation or a proposed new time.",
       )}
     >
-      <div className={"grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)]"}>
+      <div className="cm-columns">
         <Panel title={t("Vaxt seçimi", "Choose a time")}>
             <fieldset className="grid gap-3">
-              <legend className="mb-2 font-semibold">{t("Boş saatlar · Bakı vaxtı","Available times · Baku time")}</legend>
+              <legend className="cm-kicker mb-3">{t("Boş saatlar · Bakı vaxtı","Available times · Baku time")}</legend>
               
               {slotError ? <Button type="button" variant="outline" onClick={loadSlots}>{t("Saatlar yüklənmədi · Yenilə","Unable to load times · Retry")}</Button> :
                slots===null ? <p role="status">{t("Yüklənir…","Loading…")}</p> :
-               !slots.length ? <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{t("Hazırda seçim üçün boş saat yoxdur.","There are no available times right now.")}</p> :
+               !slots.length ? <p className="py-2 leading-7">{t("Hazırda seçim üçün boş saat yoxdur.","There are no available times right now.")}</p> :
                <div className="flex flex-wrap gap-2">{slots.map(slot=><Button key={slot} type="button" aria-pressed={selected===slot} variant={selected===slot?"default":"outline"} onClick={()=>{setSelected(slot);sessionStorage.setItem("cm-selected-slot",slot);setReview(null);setStatus("")}}>{new Date(slot).toLocaleString(lang,{timeZone:"Asia/Baku",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</Button>)}</div>}
             </fieldset>
           {signedIn && <Waitlist key={signedIn} email={signedIn}/>}
@@ -128,7 +128,7 @@ export default function Booking() {
                 maxLength={200}
               />
             </label>
-            {review && <div role="status" className="portal-enter grid gap-1 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm"><strong>{t("Göndərməzdən əvvəl yoxlayın","Review before sending")}</strong><span>{review.time.toLocaleString(lang,{timeZone:"Asia/Baku"})}</span><span className="break-all">{review.contact}</span></div>}
+            {review && <div role="status" className="portal-enter cm-notice"><strong>{t("Göndərməzdən əvvəl yoxlayın","Review before sending")}</strong><span>{review.time.toLocaleString(lang,{timeZone:"Asia/Baku"})}</span><span className="break-all">{review.contact}</span></div>}
             <Button
               type="submit"
               className="justify-self-start"
@@ -138,16 +138,27 @@ export default function Booking() {
                 ? t("Göndərilir…", "Sending…")
                 : review ? t("Sorğunu göndər", "Send request") : t("Davam et", "Continue")}
             </Button>
-            {status && <div role={sent ? "status" : "alert"} className={sent ? "rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm" : "rounded-xl border border-destructive/35 bg-destructive/10 p-4 text-sm"}><p>{status}</p>{sent && <Link href="/kabinet#gorusler" className="mt-2 inline-block font-medium text-primary underline">{t("Görüşlərimə bax","View my appointments")}</Link>}</div>}
+            {status && <div role={sent ? "status" : "alert"} className={sent ? "cm-notice" : "cm-notice cm-error"}><p>{status}</p>{sent && <Link href="/kabinet#gorusler" className="mt-2 inline-block font-medium text-primary underline">{t("Görüşlərimə bax","View my appointments")}</Link>}</div>}
           </form>}
         </Panel>
-        {signedIn && <Panel title={t("Sorğudan sonra","After you send the request")}>
-          <div className="grid gap-3 text-sm leading-6 text-muted-foreground">
-            <div className="rounded-xl border bg-muted/30 p-4"><p className="font-semibold text-foreground">{t("Təsdiq gözlənilir","Pending confirmation")}</p><p>{t("Psixoloq görüşü təsdiqləyə və ya başqa vaxt təklif edə bilər.","Your psychologist can confirm the appointment or propose another time.")}</p></div>
-            <Link className={buttonVariants({variant:"outline"})} href="/kabinet#gorusler">{t("Görüşlərimə bax","View my appointments")}</Link>
-          </div>
-        </Panel>}
-        {signedIn==="" && <Panel title={t("Görüş necə ayarlanır?","How does it work?")}><ol className="grid list-decimal gap-4 pl-6 text-sm marker:font-semibold marker:text-primary"><li>{t("Boş saatı seçin","Choose an available time")}</li><li>{t("Daxil olun və sorğunu göndərin","Sign in and send your request")}</li><li>{t("Cavabı kabinetinizdə izləyin","Track the response in your account")}</li></ol></Panel>}
+        <aside>
+          <Panel title={signedIn?t("Sorğudan sonra","After your request"):t("Görüş necə ayarlanır?","How to book")}>
+            {signedIn ? <>
+              <p className="leading-7">{t("Görüşün vaxtını dəyişmək və ya müraciəti ləğv etmək üçün kabinetdə görüşü açın.","To reschedule or cancel, open the appointment in your account.")}</p>
+              <Link className="cm-text-link" href="/kabinet#gorusler">{t("Görüşlərimə bax","View my appointments")} ↗</Link>
+            </> : (
+              <ol className="cm-steps">
+                <li>{t("Boş saatı seçin.","Choose an available time.")}</li>
+                <li>{t("Hesabınıza daxil olun və ya qeydiyyatdan keçin.","Sign in or create an account.")}</li>
+                <li>{t("Əlaqə məlumatınızı yoxlayıb sorğunu göndərin.","Review your contact details and submit.")}</li>
+              </ol>
+            )}
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
+              <Link className="cm-text-link" href="/ilk-gorus">{t("İlk görüş","First meeting")} ↗</Link>
+              <Link className="cm-text-link" href="/qaydalar">{t("Görüş qaydaları","Policies")} ↗</Link>
+            </div>
+          </Panel>
+        </aside>
       </div>
     </Screen>
   );

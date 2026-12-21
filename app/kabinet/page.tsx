@@ -1,7 +1,7 @@
 "use client";
 import {Care,Passkey,Countdown,GoogleCalendar} from "@/components/care"
 import { useEffect, useState, type FormEvent } from "react";
-import { CalendarRange, ChevronDown, ClipboardCheck, Clock, ArrowUpRight } from "lucide-react";
+import { ChevronDown, ClipboardCheck, Clock, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { database } from "@/lib/portal";
@@ -155,7 +155,7 @@ export default function Account() {
     try{const {error}=await database().auth.resend({type:"signup",email:recipient,options:{emailRedirectTo:"https://chinaramammadova.com/kabinet"}});setMessage(error?(error.status===429?"limit":"error"):"resent")}catch{setMessage("error")}finally{setBusy(false)}
   }
   const confirmation=message==="confirm"||message==="resent";
-  const notice=message&&<div role={confirmation||message==="intake_saved"?"status":"alert"} className={"my-2 grid gap-2 rounded-xl border p-4 text-sm "+(confirmation||message==="intake_saved"?"border-primary/30 bg-primary/10":"border-destructive/35 bg-destructive/10")}><strong>{confirmation?t("E-poçtunuzu təsdiqləyin","Confirm your email"):message==="intake_saved"?t("Hazırdır","Saved"):t("Diqqət","Please check")}</strong><p>{confirmation?<>{recipient} · {t("Təsdiq məktubundakı düyməni açın. Məktubu görmürsünüzsə, Spam qovluğunu yoxlayın.","Open the button in the confirmation email. Check your spam folder if it is missing.")}</>:messages[message]}</p>{confirmation&&<Button variant="outline" disabled={busy} onClick={resend}>{message==="resent"?t("Yenidən göndərildi","Sent again"):t("Məktubu yenidən göndər","Resend email")}</Button>}</div>;
+  const notice=message&&<div role={confirmation||message==="intake_saved"?"status":"alert"} className={"cm-notice "+(confirmation||message==="intake_saved"?"":"cm-error")}><strong>{confirmation?t("E-poçtunuzu təsdiqləyin","Confirm your email"):message==="intake_saved"?t("Hazırdır","Saved"):t("Diqqət","Please check")}</strong><p>{confirmation?<>{recipient} · {t("Təsdiq məktubundakı düyməni açın. Məktubu görmürsünüzsə, Spam qovluğunu yoxlayın.","Open the button in the confirmation email. Check your spam folder if it is missing.")}</>:messages[message]}</p>{confirmation&&<Button variant="outline" disabled={busy} onClick={resend}>{message==="resent"?t("Yenidən göndərildi","Sent again"):t("Məktubu yenidən göndər","Resend email")}</Button>}</div>;
   const [change,setChange]=useState<{id:string;slots:string[]}|null>(null);
   async function openChange(id:string){
     setBusy(true);
@@ -239,7 +239,7 @@ export default function Account() {
         <p role="status">{t("Yüklənir…", "Loading…")}</p>
       ) : user ? (
         <>
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-card/80 p-3 shadow-sm">
+          <div className="mb-8 flex flex-wrap items-center gap-3">
             <Link href="/gorus" className={buttonVariants()}>{t("Yeni görüş","New appointment")}</Link>
             <Button variant="outline" onClick={() => refresh((n) => n + 1)}>
               {t("Yenilə", "Refresh")}
@@ -254,35 +254,34 @@ export default function Account() {
               {t("Çıxış", "Sign out")}
             </Button>
           </div>
+          <div className="cm-account">
           {nextVisit && <Panel title={t("Növbəti görüş","Next appointment")}>
             <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">{date(nextVisit.scheduled_at??nextVisit.requested_at)}</p><p className="text-sm font-medium text-primary">{states[nextVisit.status]}</p>{nextVisit.status==="confirmed" && <Countdown date={nextVisit.scheduled_at??nextVisit.requested_at}/>} </div><a className={buttonVariants({variant:"outline"})} href={"#gorus-"+nextVisit.id}>{t("Görüşü idarə et","Manage appointment")}</a></div>
           </Panel>}
-          <nav aria-label={t("Kabinet bölmələri","Account sections")} className="flex flex-wrap gap-2">
-            <a href="#gorusler" className={buttonVariants({variant:"outline"})}>{t("Görüşlərim","My appointments")}</a>
-            <a href="#neticeler" className={buttonVariants({variant:"outline"})}>{t("Nəticələrim","My results")}</a>
-            <a href="#ilk-gorus" className={buttonVariants({variant:"outline"})}>{t("İlk görüş məlumatları","First visit details")}</a>
+          <nav aria-label={t("Kabinet bölmələri","Account sections")} className="cm-jumps">
+            <a href="#gorusler" className="cm-text-link">{t("Görüşlərim","My appointments")}</a>
+            <a href="#neticeler" className="cm-text-link">{t("Nəticələrim","My results")}</a>
+            <a href="#ilk-gorus" className="cm-text-link">{t("İlk görüş məlumatları","First visit details")}</a>
           </nav>
-          <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2">
-            <div className="xl:col-span-2"><Care key={user.id} uid={user.id} events={[...(own?.results??[]).map(i=>date(i.published_at)+" · "+i.title),...(own?.visits??[]).map(v=>date(v.scheduled_at??v.requested_at)+" · "+states[v.status])]}/></div>
             <section id="neticeler" className="min-w-0 scroll-mt-36"><Panel title={t("Nəticələrim", "My results")}>
               {own?.results.length ? own.results.map(r => (
-                <details key={r.id} className="group rounded-2xl border bg-gradient-to-br from-card to-primary/5">
-                  <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl p-4 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><ClipboardCheck size={20} aria-hidden="true"/></span>
+                <details key={r.id} className="group border-b pb-4 last:border-0 last:pb-0">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 py-1 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                    <span className="shrink-0 text-muted-foreground"><ClipboardCheck size={20} aria-hidden="true"/></span>
                     <span className="grid min-w-0 flex-1 gap-1">
                       <strong className="break-words">{r.title}</strong>
                       <time dateTime={r.published_at} className="text-xs text-muted-foreground">{date(r.published_at)}</time>
                     </span>
                     <ChevronDown size={17} aria-hidden="true" className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"/>
                   </summary>
-                  <div className="portal-enter mx-4 border-t py-4">
+                  <div className="portal-enter pt-5 sm:pl-8">
                     <p className="text-xs font-semibold text-primary">{t("Nəticə və izah","Result and explanation")}</p>
                     <p className="mt-2 whitespace-pre-wrap break-words leading-6 text-muted-foreground">{r.explanation}</p>
                   </div>
                 </details>
               )) : own ? (
-                <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed bg-primary/5 px-5 py-8 text-center">
-                  <ClipboardCheck className="size-8 text-primary" aria-hidden="true"/>
+                <div className="grid justify-items-start gap-2 leading-7">
+
                   <strong>{t("Hələ nəticə paylaşılmayıb","No results yet")}</strong>
                   <p className="text-sm text-muted-foreground">{t("Psixoloqun paylaşdığı nəticələr və izahlar burada görünəcək.","Results and explanations shared by your psychologist will appear here.")}</p>
                 </div>
@@ -294,15 +293,15 @@ export default function Account() {
                   const when = v.scheduled_at ?? v.requested_at;
                   const day = new Date(when);
                   const locale = lang === "az" ? "az-AZ" : "en-GB";
-                  const tone = v.status === "confirmed" ? "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300" : v.status === "declined" ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary";
+                  const tone = v.status === "confirmed" ? "text-emerald-800 dark:text-emerald-300" : v.status === "declined" ? "text-destructive" : "text-primary";
                   return (
-                    <article key={v.id} id={"gorus-"+v.id} className="scroll-mt-36 grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded-2xl border bg-gradient-to-br from-card to-primary/5 p-4">
-                      <time dateTime={when} className="grid min-w-14 content-center justify-items-center rounded-xl bg-primary/10 px-2 py-2 text-primary">
-                        <span className="text-2xl font-semibold leading-none">{day.getDate()}</span>
+                    <article key={v.id} id={"gorus-"+v.id} className="scroll-mt-36 grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-b pb-5 last:border-0 last:pb-0">
+                      <time dateTime={when} className="grid min-w-14 content-start justify-items-center border-r pr-4">
+                        <span className="cm-serif text-4xl">{day.getDate()}</span>
                         <span className="mt-1 text-xs font-medium">{day.toLocaleDateString(locale,{month:"short"})}</span>
                       </time>
                       <div className="grid min-w-0 justify-items-start gap-2">
-                        <strong className={"rounded-full px-2.5 py-1 text-xs "+tone}>{states[v.status] ?? v.status}</strong>
+                        <strong className={"text-sm "+tone}>{states[v.status] ?? v.status}</strong>
                         <span className="flex items-start gap-2 text-sm text-muted-foreground"><Clock size={16} className="mt-0.5 shrink-0" aria-hidden="true"/>{date(when)}</span>
                         {day.getTime()>Date.now() && ["requested","confirmed","proposed"].includes(v.status) && <div className="flex flex-wrap gap-2">
                           {v.status==="confirmed" && <Button variant="outline" size="sm" onClick={()=>addToCalendar(v)}>Apple Calendar (.ics)</Button>}
@@ -313,7 +312,7 @@ export default function Account() {
                           {v.reschedule_at && <p className="text-xs text-muted-foreground">{t("Dəyişiklik təsdiq gözləyir","Time change pending")} · {date(v.reschedule_at)}</p>}
                           <Button variant="outline" size="sm" disabled={busy} onClick={()=>change?.id===v.id?setChange(null):void openChange(v.id)}>{change?.id===v.id?t("Bağla","Close"):t("Vaxtı dəyiş","Reschedule")}</Button>
                           {change?.id===v.id && <form className="grid gap-2" onSubmit={e=>{e.preventDefault();void requestChange(v.id,String(new FormData(e.currentTarget).get("target")??""))}}>
-                            {change.slots.length ? <><label className="grid gap-1 text-sm">{t("Yeni saat · Bakı vaxtı","New time · Baku time")}<select required name="target" defaultValue="" className="rounded-lg border bg-card p-2"><option value="" disabled>{t("Saatı seçin","Choose a time")}</option>{change.slots.map(slot=><option key={slot} value={slot}>{new Date(slot).toLocaleString(lang,{timeZone:"Asia/Baku"})}</option>)}</select></label><Button type="submit" disabled={busy}>{t("Dəyişiklik sorğusu göndər","Request time change")}</Button></>:<p className="text-sm">{t("Boş saat yoxdur.","No available times.")}</p>}
+                            {change.slots.length ? <><label className="grid gap-1 text-sm">{t("Yeni saat · Bakı vaxtı","New time · Baku time")}<select required name="target" defaultValue="" className="min-w-0 max-w-full bg-transparent"><option value="" disabled>{t("Saatı seçin","Choose a time")}</option>{change.slots.map(slot=><option key={slot} value={slot}>{new Date(slot).toLocaleString(lang,{timeZone:"Asia/Baku"})}</option>)}</select></label><Button type="submit" disabled={busy}>{t("Dəyişiklik sorğusu göndər","Request time change")}</Button></>:<p className="text-sm">{t("Boş saat yoxdur.","No available times.")}</p>}
                           </form>}
                         </div>}
                         {v.status==="proposed" && v.scheduled_at && <p className="text-xs text-muted-foreground">{t("İlk seçiminiz","Originally requested")} · {date(v.requested_at)}</p>}
@@ -321,37 +320,34 @@ export default function Account() {
                     </article>
                   );
                 }) : own ? (
-                  <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed bg-primary/5 px-5 py-8 text-center">
-                    <CalendarRange className="size-8 text-primary" aria-hidden="true"/>
+                  <div className="grid justify-items-start gap-2 leading-7">
+
                     <strong>{t("Hələ görüş sorğunuz yoxdur","No appointments yet")}</strong>
                     <Link href="/gorus" className={buttonVariants({variant:"outline"})}>{t("Görüş üçün müraciət","Request an appointment")}<ArrowUpRight aria-hidden="true"/></Link>
                   </div>
                 ) : <p role="status" className="text-muted-foreground">{t("Yüklənir…","Loading…")}</p>}
               </Panel>
             </section>
-          </div>
           <section id="ilk-gorus" className="scroll-mt-36"><Panel title={t("İlk görüş məlumatları","First visit details")}>
             <p className="text-sm text-muted-foreground">{t("Psixoloqun görüş barədə sizinlə əlaqə saxlaması üçün.","Help your psychologist contact you about your appointment.")}</p>
-            {intake===undefined?<p role="status">{t("Məlumatlar yüklənir…","Loading details…")}</p>:<form key={uid} onSubmit={saveIntake} className="grid gap-3 sm:grid-cols-3">
+            {intake===undefined?<p role="status">{t("Məlumatlar yüklənir…","Loading details…")}</p>:<form key={uid} onSubmit={saveIntake} className="grid gap-5 sm:grid-cols-2">
               <label className={fieldStyle}>{t("Ad və soyad","Full name")}<Input name="name" defaultValue={intake?.full_name??""} autoComplete="name" required minLength={2} maxLength={120}/></label>
-              <label className={fieldStyle}>{t("Əlaqə üsulu","Contact method")}<select className="rounded-lg border bg-card p-2" name="preference" defaultValue={intake?.contact_preference??"email"}><option value="email">{t("E-poçt","Email")}</option><option value="phone">{t("Telefon","Phone")}</option></select></label>
+              <label className={fieldStyle}>{t("Əlaqə üsulu","Contact method")}<select className="min-w-0 max-w-full bg-transparent" name="preference" defaultValue={intake?.contact_preference??"email"}><option value="email">{t("E-poçt","Email")}</option><option value="phone">{t("Telefon","Phone")}</option></select></label>
               <label className={fieldStyle}>{t("Telefon (telefonla əlaqə üçün)","Phone (for phone contact)")}<Input name="phone" defaultValue={intake?.phone??""} type="tel" autoComplete="tel" minLength={5} maxLength={40}/></label>
-              <label className={fieldStyle}>{t("Görüş formatına üstünlük","Preferred appointment format")}<select className="rounded-lg border bg-card p-2" name="format" defaultValue={intake?.visit_format??""}><option value="">{t("Seçilməyib","Not selected")}</option><option value="online">{t("Onlayn","Online")}</option><option value="in_person">{t("Üz-üzə","In person")}</option><option value="either">{t("Hər ikisi uyğundur","Either")}</option></select></label>
-              <label className={fieldStyle}>{t("Bu, Çinarə ilə ilk görüşünüzdür?","Is this your first appointment with Chinara?")}<select className="rounded-lg border bg-card p-2" name="first_visit" defaultValue={intake?.first_visit==null?"":intake.first_visit?"yes":"no"}><option value="">{t("Seçilməyib","Not selected")}</option><option value="yes">{t("Bəli","Yes")}</option><option value="no">{t("Xeyr","No")}</option></select></label>
-              <label className="flex items-center gap-2 text-sm sm:col-span-3"><input type="checkbox" name="email_reminders" defaultChecked={intake?.email_reminders}/>{t("Görüş üçün e-poçt xatırlatması almaq istəyirəm","I want to receive appointment reminders by email")}</label>
+              <label className={fieldStyle}>{t("Görüş formatına üstünlük","Preferred appointment format")}<select className="min-w-0 max-w-full bg-transparent" name="format" defaultValue={intake?.visit_format??""}><option value="">{t("Seçilməyib","Not selected")}</option><option value="online">{t("Onlayn","Online")}</option><option value="in_person">{t("Üz-üzə","In person")}</option><option value="either">{t("Hər ikisi uyğundur","Either")}</option></select></label>
+              <label className={fieldStyle}>{t("Bu, Çinarə ilə ilk görüşünüzdür?","Is this your first appointment with Chinara?")}<select className="min-w-0 max-w-full bg-transparent" name="first_visit" defaultValue={intake?.first_visit==null?"":intake.first_visit?"yes":"no"}><option value="">{t("Seçilməyib","Not selected")}</option><option value="yes">{t("Bəli","Yes")}</option><option value="no">{t("Xeyr","No")}</option></select></label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="email_reminders" defaultChecked={intake?.email_reminders}/>{t("Görüş üçün e-poçt xatırlatması almaq istəyirəm","I want to receive appointment reminders by email")}</label>
               <Button type="submit" disabled={busy}>{t("Məlumatları saxla","Save details")}</Button>
             </form>}
           </Panel></section>
+          <Panel title={t("Bildirişlər və hesab","Activity and account")}>
+            <Care key={user.id} uid={user.id} events={[...(own?.results??[]).map(i=>date(i.published_at)+" · "+i.title),...(own?.visits??[]).map(v=>date(v.scheduled_at??v.requested_at)+" · "+states[v.status])]}/>
+          </Panel>
+          </div>
         </>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <section className="order-2 grid gap-4 rounded-[1.75rem] border border-primary/20 bg-gradient-to-br from-card to-primary/10 p-6 lg:order-0 sm:p-8">
-            <h2 className="text-xl font-semibold">{t("Kabinetdə nələr var?","What’s in your account?")}</h2>
-            <div className="rounded-xl bg-card/70 p-4"><h3 className="font-semibold">{t("Görüşlərim","My appointments")}</h3><p className="mt-1 text-sm text-muted-foreground">{t("Sorğunun cavabını və təklif edilən vaxtı görün.","See responses and proposed times for your requests.")}</p></div>
-            <div className="rounded-xl bg-card/70 p-4"><h3 className="font-semibold">{t("Nəticələrim","My results")}</h3><p className="mt-1 text-sm text-muted-foreground">{t("Psixoloqun sizinlə paylaşdığı nəticə və izahları oxuyun.","Read results and explanations shared with you.")}</p></div>
-          </section>
+        <div className="cm-columns">
           <div className="min-w-0">
-          <div aria-label={t("Hesab seçimi","Account options")} className="mb-4 grid grid-cols-2 gap-2">{[false,true].map(register=><Button key={String(register)} disabled={busy} aria-pressed={register===registration} variant={register===registration?"default":"outline"} onClick={()=>{setRegistration(register);setMessage("")}}>{register?t("Qeydiyyatdan keç","Register"):t("Daxil ol","Sign in")}</Button>)}</div>
           <Panel
             title={
               registration
@@ -360,7 +356,13 @@ export default function Account() {
             }
           >
             {notice}
-            {!registration && <Passkey/>}
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+              {registration?t("Hesabınız var?","Already registered?"):t("İlk dəfə buradasınız?","New here?")}
+              <button type="button" disabled={busy} className="cm-text-link" onClick={()=>{
+                setRegistration(!registration)
+                setMessage("")
+              }}>{registration?t("Daxil ol","Sign in"):t("Qeydiyyatdan keç","Create an account")} ↗</button>
+            </div>
             <form key={String(registration)} className="grid gap-4" onSubmit={authenticate}>
               <label className={fieldStyle}>
                 {t("E-poçt", "Email")}
@@ -391,8 +393,24 @@ export default function Account() {
               </Button>
 
             </form>
+            {!registration && <Passkey/>}
           </Panel>
           </div>
+          <aside>
+            <Panel title={t("Kabinetdə nələr var?","Inside your account")}>
+              <div className="cm-index">
+                <div>
+                  <h3>{t("Görüşlərim","Appointments")}</h3>
+                  <p>{t("Müraciətin cavabını görün, görüşü təqvimə əlavə edin və ya yeni vaxt təklif edin.","Check requests, add appointments to your calendar or suggest a different time.")}</p>
+                </div>
+                <div>
+                  <h3>{t("Nəticələrim","Results")}</h3>
+                  <p>{t("Çinarənin sizinlə paylaşdığı nəticələri və izahları oxuyun.","Read results and explanations shared by Çinarə.")}</p>
+                </div>
+              </div>
+              <Link className="cm-text-link" href="/ilk-gorus">{t("İlk görüşə hazırlıq","Preparing for your first meeting")} ↗</Link>
+            </Panel>
+          </aside>
         </div>
       )}
       {user && notice}

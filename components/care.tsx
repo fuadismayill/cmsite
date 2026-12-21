@@ -6,7 +6,7 @@ import {database} from "@/lib/portal"
 import {Button,buttonVariants} from "./ui/button"
 import {Progress,type Entry} from "./progress-history"
 
-const card="grid gap-3 rounded-2xl border bg-card p-4"
+const accountTools="cm-tools grid min-w-0 gap-4"
 export function Countdown({date}:{date:string}){
  const {t}=useLang()
  const [now,set]=useState(0)
@@ -94,7 +94,7 @@ export function Care({uid,events}:{uid:string;events:string[]}){
  },[db,uid,revision,error])
  const date=(s:string)=>new Date(s).toLocaleString(lang)
  const device=(s:string|null)=>s?.match(/iPhone|iPad|Android|Windows|Macintosh|Linux/i)?.[0]??t("Cihaz","Device")
- return <div className={card}>
+ return <div className={accountTools}>
  <Surveys key={uid} assigned/>
  <Privacy key={"privacy"+uid} uid={uid}/>
  <Progress items={items}/>
@@ -112,13 +112,13 @@ export function Care({uid,events}:{uid:string;events:string[]}){
    refresh(n=>n+1)
  }}>{t("Tapşırığı tamamladım","Mark as complete")}</Button>)}
  {i.kind==="document" && <a className="underline" download={i.title+".txt"} href={"data:text/plain;charset=utf-8,"+encodeURIComponent(i.body)}>{t("Sənədi endir","Download document")}</a>}
- {i.kind==="survey" && (answers[i.id]?<p className="whitespace-pre-wrap rounded-xl bg-muted p-3">{answers[i.id]}</p>:<form className="grid gap-2" onSubmit={async e=>{
+ {i.kind==="survey" && (answers[i.id]?<p className="whitespace-pre-wrap border-l-2 pl-4">{answers[i.id]}</p>:<form className="grid gap-2" onSubmit={async e=>{
   e.preventDefault()
   setBusy(true)
   const answer=String(new FormData(e.currentTarget).get("answer")).trim()
   const r=await db.from("care_answers").insert({item_id:i.id,answer})
   setBusy(false);show(r.error?error:t("Cavab göndərildi.","Response submitted."));refresh(n=>n+1)
- }}><textarea name="answer" required maxLength={5000} className="rounded-xl border bg-background p-3" placeholder={t("Cavablarınız","Your answers")}/><Button disabled={busy}>{t("Göndər","Submit")}</Button></form>)}</div></details>)}
+ }}><textarea name="answer" required maxLength={5000} className="border-b bg-transparent py-3" placeholder={t("Cavablarınız","Your answers")}/><Button disabled={busy}>{t("Göndər","Submit")}</Button></form>)}</div></details>)}
  <details className="border-t pt-3"><summary className="cursor-pointer font-semibold">{t("Cihazlar və təhlükəsizlik","Devices & security")}</summary>
  <div className="mt-3 grid gap-2 text-sm"><Passkey register/>
  {sessions.map((s,i)=><p key={i}>{device(s.device)} · {date(s.started)} {s.current_device&&t("· Bu cihaz","· This device")}</p>)}

@@ -117,8 +117,8 @@ export function Home({items,failed,posts}:{posts:Article[]}&Content){
   </div>
 }
 
-function PageTitle({children}:{children:React.ReactNode}){
-  return <header className="cm-heading"><h1 className="cm-serif">{children}</h1></header>
+export function PageTitle({children,description}:{children:React.ReactNode;description?:string}){
+  return <header className="cm-heading"><h1 className="cm-serif">{children}</h1>{description&&<p className="mt-5 max-w-xl leading-7 text-muted-foreground">{description}</p>}</header>
 }
 
 function NextSteps(){

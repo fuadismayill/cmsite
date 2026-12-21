@@ -10,7 +10,7 @@ export function Progress({items}:{items:Entry[]}){
   const values=series.map(s=>Number(s.score))
   const min=Math.min(...values),max=Math.max(...values)
   const points=values.map((v,i)=>[values.length===1?150:10+280*i/(values.length-1),min===max?40:70-60*(v-min)/(max-min)])
-  return <article className="rounded-2xl border bg-card p-4" key={title}><h4 className="font-semibold">{title}</h4>
+  return <article className="min-w-0 border-t py-4" key={title}><h4 className="font-semibold">{title}</h4>
    <p className="text-sm">{t("Son bal","Latest score")} <b>{values.at(-1)}</b> {values.length>1 && " · Δ "+Number((values.at(-1)!-values.at(-2)!).toFixed(3))}</p>
    <svg viewBox="0 0 300 80" className="w-full text-primary" role="img" aria-label={values.join(", ")}>
     <polyline points={points.map(p=>p.join(",")).join(" ")} stroke="currentColor" strokeWidth="2" fill="none"/>
