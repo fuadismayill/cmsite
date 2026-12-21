@@ -4,6 +4,7 @@ import "@fontsource-variable/montserrat";
 import "./globals.css";
 import "./newyear.css";
 import "./journal.css";
+import {database} from "@/lib/portal"
 import {entries} from "@/lib/public-content";
 import { LangProvider } from "@/lib/psystat/i18n";
 import { PortalShell } from "@/components/portal-shell";
@@ -21,7 +22,10 @@ export const viewport: Viewport = {
   themeColor: "#fbf1f3",
 };
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const {items}=await entries()
+  const [{items},{data:channels}]=await Promise.all([
+    entries(),
+    database().from("cm_channels").select("channel,announcement,maintenance").in("channel",["portal","forms"]).abortSignal(AbortSignal.timeout(4000))
+  ])
   const links=items.filter(item=>["service","social","contact"].includes(item.kind))
   return (
     <html lang="az" suppressHydrationWarning>
@@ -34,7 +38,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       </head>
       <body className="antialiased">
         <LangProvider>
-          <PortalShell links={links}>{children}</PortalShell>
+          <PortalShell links={links} channels={channels??[]}>{children}</PortalShell>
         </LangProvider>
         <ButtonFillEffect />
         <Analytics />

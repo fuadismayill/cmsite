@@ -1,4 +1,5 @@
 "use client"
+import {Reading} from "./reading"
 import {useState} from "react"
 import Link from "next/link"
 import {ArrowUpRight, ArrowRight, Plus, Search} from "lucide-react"
@@ -65,8 +66,8 @@ function Fee({item}:{item:Entry}){
 
 function Services({items}:{items:Entry[]}){
   const {title,body}=useCopy()
-  return <div className="divide-y border-y">{items.map(i=>
-    <Link key={i.id} className="group grid items-center gap-3 py-7 sm:grid-cols-[1fr_auto_auto] sm:gap-6" href={"/xidmetler/"+i.id}>
+  return <div className="grid grid-cols-1 gap-4 md:grid-cols-5">{items.map((i,index)=>
+    <Link key={i.id} className={"cm-service-tile group grid min-w-0 grid-cols-[1fr_auto] items-end gap-4 rounded-3xl border p-6 motion-safe:transition-transform motion-safe:hover:-translate-y-1 [&>div]:col-span-2 " + (index===items.length-1 && index%2===0 ? "md:col-span-5" : index%4===0||index%4===3 ? "md:col-span-3":"md:col-span-2")} href={"/xidmetler/"+i.id}>
       <div>
         <h3 className="cm-serif text-3xl">{title(i)}</h3>
         <p className="mt-3 line-clamp-3 max-w-prose text-sm leading-6 text-muted-foreground">{body(i)}</p>
@@ -186,11 +187,14 @@ export function Service({item,items}:{item:Entry;items:Entry[]}){
 }
 
 function PostInfo({item}:{item:Article}){
-  const {t,lang,category,body}=useCopy()
+  const {t,category,body}=useCopy()
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Baku",day:"numeric",month:"numeric",year:"numeric"}).formatToParts(new Date(item.published_at))
+  const date=Object.fromEntries(parts.map(p=>[p.type,p.value]))
+  const months=t("yanvar fevral mart aprel may iyun iyul avqust sentyabr oktyabr noyabr dekabr","January February March April May June July August September October November December").split(" ")
   const minutes=Math.max(1,Math.ceil(body(item).trim().split(/\s+/).length/200))
   return <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-muted-foreground">
     <span>{category(item)}</span><span aria-hidden="true">·</span>
-    <time dateTime={item.published_at}>{new Date(item.published_at).toLocaleDateString(lang,{day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Baku"})}</time>
+    <time dateTime={item.published_at}>{Number(date.day)} {months[Number(date.month)-1]} {date.year}</time>
     <span>{minutes} {t("dəq. oxu","min read")}</span>
   </div>
 }
@@ -236,7 +240,7 @@ export function Post({item,items}:{item:Article;items:Article[]}){
   return <article className="cm-journal">
     <More to="/meqaleler">{t("Bütün yazılar","All posts")}</More>
     <PageTitle>{title(item)}</PageTitle>
-    <div className="cm-reading"><PostInfo item={item}/><p>{body(item)}</p></div>
+    <div className="cm-reading"><PostInfo item={item}/><Reading key={item.id} id={item.id} body={body(item)}/></div>
     {related.length>0&&<Band heading={t("Əlaqəli yazılar","Related reading")}><PostList items={related}/></Band>}
     <NextSteps/>
   </article>

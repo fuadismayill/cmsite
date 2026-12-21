@@ -1,4 +1,6 @@
 "use client";
+import {Bookmarks} from "@/components/reading"
+import {PatientHome} from "@/components/patient-home"
 import {Care,Passkey,Countdown,GoogleCalendar} from "@/components/care"
 import { useEffect, useState, type FormEvent } from "react";
 import { SocialLogin } from "@/components/social-login";
@@ -53,6 +55,24 @@ export default function Account() {
       window.removeEventListener("focus", focus);
     };
   }, []);
+  const [magic,setMagic] = useState(false)
+  async function emailLogin(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if(busy)return
+    const email=String(new FormData(event.currentTarget).get("email")).trim()
+    setBusy(true)
+    try {
+      const {error}=await database().auth.signInWithOtp({
+        email,options:{shouldCreateUser:false,emailRedirectTo:"https://chinaramammadova.com/kabinet"}
+      })
+      if(error?.status===429)setMessage("limit")
+      else if(error && (!error.status || error.status>=500))setMessage("error")
+      else {
+        if(params.get("next")==="gorus")sessionStorage.setItem("cm-oauth",JSON.stringify({booking:true,started:Date.now()}))
+        setMessage("link")
+      }
+    } catch {setMessage("error")} finally {setBusy(false)}
+  }
   const [recipient,setRecipient]=useState("");
   const params = useSearchParams();
   const registration = params.get("mode") === "register";
@@ -61,6 +81,7 @@ export default function Account() {
     if (registration) url.searchParams.delete("mode");
     else url.searchParams.set("mode", "register");
     history.replaceState(null, "", url.pathname + url.search);
+    setMagic(false);
     setVisible(false);
     setMessage("");
   }
@@ -150,6 +171,7 @@ export default function Account() {
     }
   }
   const messages: Record<string, string> = {
+    link:t("Bu e-poçtla hesabınız varsa, göndərilən giriş keçidini açın. Spam qovluğunu da yoxlayın.","If you have an account, open the sign-in link in your email. Check spam too."),
     callback: t("Giriş tamamlanmadı. Yenidən cəhd edin və ya e-poçtla daxil olun.", "Sign-in was not completed. Try again or use email."),
     intake_saved:t("İlk görüş məlumatları saxlanıldı.","First visit details saved."),
     credentials:t("E-poçtu və şifrəni yoxlayıb yenidən daxil olun.","Check your email and password and sign in again."),
@@ -177,7 +199,7 @@ export default function Account() {
     try{const {error}=await database().auth.resend({type:"signup",email:recipient,options:{emailRedirectTo:"https://chinaramammadova.com/kabinet"}});setMessage(error?(error.status===429?"limit":"error"):"resent")}catch{setMessage("error")}finally{setBusy(false)}
   }
   const confirmation=message==="confirm"||message==="resent";
-  const notice=message&&<div role={confirmation||message==="intake_saved"?"status":"alert"} className={"cm-notice "+(confirmation||message==="intake_saved"?"":"cm-error")}><strong>{confirmation?t("E-poçtunuzu təsdiqləyin","Confirm your email"):message==="intake_saved"?t("Hazırdır","Saved"):t("Diqqət","Please check")}</strong><p>{confirmation?<>{recipient} · {t("Təsdiq məktubundakı düyməni açın. Məktubu görmürsünüzsə, Spam qovluğunu yoxlayın.","Open the button in the confirmation email. Check your spam folder if it is missing.")}</>:messages[message]}</p>{confirmation&&<Button variant="outline" disabled={busy} onClick={resend}>{message==="resent"?t("Yenidən göndərildi","Sent again"):t("Məktubu yenidən göndər","Resend email")}</Button>}</div>;
+  const notice=message&&<div role={confirmation||message==="link"||message==="intake_saved"?"status":"alert"} className={"cm-notice "+(confirmation||message==="link"||message==="intake_saved"?"":"cm-error")}><strong>{confirmation?t("E-poçtunuzu təsdiqləyin","Confirm your email"):message==="link"?t("E-poçtunuzu yoxlayın","Check your email"):message==="intake_saved"?t("Hazırdır","Saved"):t("Diqqət","Please check")}</strong><p>{confirmation?<>{recipient} · {t("Təsdiq məktubundakı düyməni açın. Məktubu görmürsünüzsə, Spam qovluğunu yoxlayın.","Open the button in the confirmation email. Check your spam folder if it is missing.")}</>:messages[message]}</p>{confirmation&&<Button variant="outline" disabled={busy} onClick={resend}>{message==="resent"?t("Yenidən göndərildi","Sent again"):t("Məktubu yenidən göndər","Resend email")}</Button>}</div>;
   const [change,setChange]=useState<{id:string;slots:string[]}|null>(null);
   async function openChange(id:string){
     setBusy(true);
@@ -243,6 +265,17 @@ export default function Account() {
   const date = (s: string) =>
     new Date(s).toLocaleString(lang === "az" ? "az-AZ" : "en-GB");
   const own = uid && record?.owner === uid ? record : null;
+  const start = (v:Visit)=>Date.parse(v.scheduled_at??v.requested_at)
+  const now = Date.now()
+  const timeline=own?.visits.slice().sort((a,b)=>{
+    const futureA=start(a)>=now, futureB=start(b)>=now
+    if(futureA!==futureB)return futureA?-1:1
+    return futureA?start(a)-start(b):start(b)-start(a)
+  })??[]
+  const activity=[
+    ...(own?.results??[]).map(r=>({key:r.id+r.published_at,time:r.published_at,title:r.title,href:"#neticeler"})),
+    ...timeline.map(v=>({key:v.id+v.status+(v.scheduled_at??v.requested_at)+(v.reschedule_at??""),time:v.scheduled_at??v.requested_at,title:t("Görüş","Appointment")+" · "+states[v.status],href:"#gorus-"+v.id}))
+  ].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))
   const nextVisit=own?.visits.filter(visit=>["confirmed","requested","proposed"].includes(visit.status)&&new Date(visit.scheduled_at??visit.requested_at).getTime()>Date.now()).sort((a,b)=>Date.parse(a.scheduled_at??a.requested_at)-Date.parse(b.scheduled_at??b.requested_at))[0];
   useEffect(() => {
     if (user === undefined) return;
@@ -256,7 +289,9 @@ export default function Account() {
         booking ||= attempt.booking === true && Date.now() - attempt.started < 15 * 60_000;
       } catch { /* Ignore invalid session data. */ }
     }
+    const article = new URLSearchParams(location.search).get("article")
     if (booking) location.replace("/gorus");
+    else if(article && /^[a-f0-9-]{36}$/i.test(article))location.replace("/meqaleler/"+article)
   }, [user, uid]);
   return (
     <Screen
@@ -274,6 +309,9 @@ export default function Account() {
         <p role="status">{t("Yüklənir…", "Loading…")}</p>
       ) : user ? (
         <>
+          <PatientHome key={user.id} uid={user.id} name={intake?.full_name||user.email?.split("@")[0]||"CM"}
+            completion={[user.email,intake?.full_name,intake?.contact_preference,intake?.visit_format,intake?.first_visit!=null].filter(Boolean).length*20}
+            events={activity}/>
           <div className="cm-toolbar">
             <Link href="/gorus" className={buttonVariants()}><CalendarDays/>{t("Yeni görüş","New appointment")}</Link>
             <Popover.Root>
@@ -307,6 +345,7 @@ export default function Account() {
             <a href="#ilk-gorus"><UserRound/>{t("İlk görüş","First visit")}</a>
             <a href="#hesab"><Bell/>{t("Bildirişlər və hesab","Activity and account")}</a>
           </nav>
+          <Bookmarks key={user.id} uid={user.id}/>
           <div className="cm-account">
             <section id="neticeler" className="min-w-0 scroll-mt-36"><Panel title={t("Nəticələrim", "My results")}>
               {own?.results.length ? own.results.map(r => (
@@ -334,13 +373,14 @@ export default function Account() {
             </Panel></section>
             <section id="gorusler" className="min-w-0 scroll-mt-24">
               <Panel title={t("Görüşlərim","My appointments")}>
-                {own?.visits.length ? own.visits.map(v => {
+                {timeline.length ? timeline.map((v,index) => {
                   const when = v.scheduled_at ?? v.requested_at;
                   const day = new Date(when);
                   const locale = lang === "az" ? "az-AZ" : "en-GB";
                   const tone = v.status === "confirmed" ? "text-emerald-800 dark:text-emerald-300" : v.status === "declined" ? "text-destructive" : "text-primary";
                   return (
-                    <article key={v.id} id={"gorus-"+v.id} className="scroll-mt-36 grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-b pb-5 last:border-0 last:pb-0">
+                    <article key={v.id} id={"gorus-"+v.id} className="relative scroll-mt-36 grid grid-cols-[auto_minmax(0,1fr)] gap-4 border-l pb-5 pl-4 before:absolute before:-left-1 before:top-2 before:size-2 before:rounded-full before:bg-primary">
+                      {(index===0 || (start(timeline[index-1])>=now && start(v)<now)) && <h3 className="col-span-2 text-sm font-semibold">{start(v)>=now?t("Qarşıdakı görüşlər","Upcoming"):t("Keçmiş görüşlər","Past")}</h3>}
                       <time dateTime={when} className="grid min-w-14 content-start justify-items-center border-r pr-4">
                         <span className="cm-serif text-4xl">{day.getDate()}</span>
                         <span className="mt-1 text-xs font-medium">{day.toLocaleDateString(locale,{month:"short"})}</span>
@@ -361,6 +401,7 @@ export default function Account() {
                                 <div className="flex flex-wrap gap-2">
                                   <Button variant="outline" size="sm" onClick={()=>addToCalendar(v)}>Apple Calendar (.ics)</Button>
                                   <GoogleCalendar date={when}/>
+                                  <a className={buttonVariants({variant:"outline",size:"sm"})} target="_blank" rel="noreferrer" href={"https://outlook.live.com/calendar/0/deeplink/compose?"+new URLSearchParams({subject:t("Görüş","Appointment"),startdt:new Date(when).toISOString(),enddt:new Date(when).toISOString()})}>Outlook</a>
                                 </div>
                               </>}
                               <Button variant="ghost" className="justify-self-start text-destructive" size="sm" disabled={busy} onClick={()=>cancelVisit(v.id)}>{t("Görüşü ləğv et","Cancel appointment")}</Button>
@@ -412,7 +453,7 @@ export default function Account() {
               <button type="button" disabled={busy} className="cm-text-link" onClick={switchMode}>{registration?t("Daxil ol","Sign in"):t("Qeydiyyatdan keç","Create an account")} <ArrowUpRight className="inline size-4" aria-hidden/></button>
             </div>
             <SocialLogin disabled={busy}/>
-            <form key={String(registration)} className="grid gap-4" onSubmit={authenticate}>
+            <form key={String(registration)} className="grid gap-4" onSubmit={magic&&!registration?emailLogin:authenticate}>
               <label className={fieldStyle}>
                 {t("E-poçt", "Email")}
                 <Input
@@ -425,7 +466,7 @@ export default function Account() {
                   required
                 />
               </label>
-              <div className={fieldStyle}>
+              {(!magic || registration) && <div className={fieldStyle}>
                 <label htmlFor="account-password">{t("Şifrə", "Password")}</label>
                 <div className="relative">
                   <Input id="account-password" className="h-11 pr-12" name="password"
@@ -438,15 +479,20 @@ export default function Account() {
                     {visible ? <EyeOff size={18} aria-hidden/> : <Eye size={18} aria-hidden/>}
                   </button>
                 </div>
-              </div>
+              </div>}
               <Button type="submit" disabled={busy}>
-                {registration
+                {magic&&!registration?t("Giriş keçidini göndər","Send sign-in link"):registration
                   ? t("Qeydiyyatdan keç", "Register")
                   : t("Daxil ol", "Sign in")}
               </Button>
 
             </form>
-            {!registration && <Passkey/>}
+            {!registration && <>
+              <button className="min-h-11 text-sm font-medium text-primary" disabled={busy} onClick={()=>{setMagic(!magic);setMessage("");setVisible(false)}}>
+                {magic?t("Şifrə ilə daxil ol","Sign in with password"):t("E-poçt keçidi ilə daxil ol","Sign in with email link")}
+              </button>
+              <Passkey/>
+            </>}
           </Panel>
           </div>
           <aside>

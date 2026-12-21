@@ -17,7 +17,7 @@ import { NewYearToggle } from "./psystat/newyear-toggle";
 import { NewYearHat } from "./psystat/newyear-decor";
 import { LanguageToggle } from "./psystat/language-toggle";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./ui/dialog";
-import packageInfo from "../package.json";
+import { ReleaseNotes } from "./release-notes";
 import { buttonVariants } from "@/components/ui/button";
 import type {Entry} from "@/lib/public-content";
 import { database } from "@/lib/portal";
@@ -59,10 +59,20 @@ function Brand() {
     </Link>
   );
 }
-export function PortalShell({ children,links }: { children: React.ReactNode;links:Entry[] }) {
+export function PortalShell({ children,links,channels }: { children: React.ReactNode;links:Entry[];channels:{channel:string;announcement:string;maintenance:boolean}[] }) {
   const { t, lang } = useLang(),
     path = usePathname(),
     router = useRouter();
+  useEffect(()=>{
+    if("serviceWorker" in navigator)void navigator.serviceWorker.register("/sw.js").catch(()=>{})
+  },[])
+  const [compact,setCompact] = useState(false)
+  useEffect(()=>{
+    const scroll = () => setCompact(window.scrollY > 80)
+    scroll()
+    window.addEventListener("scroll",scroll,{passive:true})
+    return ()=>window.removeEventListener("scroll",scroll)
+  },[])
   const [signedIn, setSignedIn] = useState(false),
     [more, setMore] = useState(false);
   useEffect(() => {
@@ -120,14 +130,20 @@ export function PortalShell({ children,links }: { children: React.ReactNode;link
       </div>
     </div>
   );
-  if (path === "/respond") return <>{children}</>
+  const channel=channels.find(c=>c.channel===(path==="/respond"?"forms":"portal"))
+  const announcement=channel?.announcement && <div role="status" className="mx-auto mb-4 max-w-[69rem] rounded-2xl border bg-card px-5 py-4 text-sm [overflow-wrap:anywhere]">{channel.announcement}</div>
+  if(channel?.maintenance)return <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-5 px-6">
+    <Brand/><h1 className="cm-serif text-4xl">{t("Texniki işlər aparılır","Under maintenance")}</h1>
+    {announcement||<p>{t("Bir az sonra yenidən yoxlayın.","Please check back shortly.")}</p>}
+  </main>
+  if (path === "/respond") return <>{announcement}{children}</>
   return (
     <div id="top" tabIndex={-1} className="min-h-dvh outline-none bg-background text-foreground">
       <div className="flex min-h-dvh flex-col">
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-card focus:p-4">
           {t("Məzmuna keç","Skip to content")}
         </a>
-        <header className="workspace-topbar sticky z-30 px-3 pt-3 sm:px-6">
+        <header className={cn(compact && "cm-scrolled","workspace-topbar sticky z-30 px-3 pt-3 sm:px-6")}>
           <div className="cm-masthead">
             <Brand/>
             <nav aria-label={t("Əsas menyu","Main menu")} className="hidden items-center gap-6 text-sm font-medium lg:flex">
@@ -173,7 +189,7 @@ export function PortalShell({ children,links }: { children: React.ReactNode;link
               </Link>
               <Dialog open={more} onOpenChange={setMore}>
                 <DialogTrigger aria-label={t("Menyu","Menu")} className="grid size-11 place-items-center rounded-full bg-muted lg:hidden"><Menu size={20}/></DialogTrigger>
-                <DialogContent className="workspace-more-sheet max-h-[85dvh] overflow-y-auto">
+                <DialogContent className="workspace-more-sheet max-h-[85dvh] overflow-y-auto" onTouchStart={e=>{e.currentTarget.dataset.start=e.currentTarget.scrollTop<=0?String(e.touches[0].clientY):""}} onTouchEnd={e=>{const y=e.currentTarget.dataset.start;if(y && e.changedTouches[0].clientY-Number(y)>90)setMore(false)}}>
                   <DialogTitle className="cm-serif text-3xl">{t("Menyu","Menu")}</DialogTitle>
                   <nav aria-label={t("Əsas menyu","Main menu")} className="cm-menu-links">
                     {[...main,...guide].map(navigation)}
@@ -187,7 +203,8 @@ export function PortalShell({ children,links }: { children: React.ReactNode;link
           </div>
         </header>
         <main id="content" tabIndex={-1} className="mx-auto scroll-mt-24 outline-none w-full min-w-0 max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
-          {children}
+          {announcement}
+          <div className="cm-page" key={path}>{children}</div>
         </main>
         <footer className="cm-colophon">
           <div className="mx-auto max-w-[69rem]">
@@ -219,7 +236,7 @@ export function PortalShell({ children,links }: { children: React.ReactNode;link
               </div>
             </div>
             <div className="flex items-center justify-between gap-3 border-t pt-5 text-xs text-muted-foreground">
-              <span>© {new Date().getFullYear()} CM <span className="ml-2 border-l pl-3 tabular-nums">v{packageInfo.version}</span></span>
+              <span>© {new Date().getFullYear()} CM <span className="ml-2 border-l pl-3 tabular-nums"><ReleaseNotes/></span></span>
               <a href="#top" className="inline-flex min-h-11 items-center gap-2 font-medium hover:text-foreground">
                 {t("Yuxarı","Back to top")}<ArrowUp size={16} aria-hidden/>
               </a>

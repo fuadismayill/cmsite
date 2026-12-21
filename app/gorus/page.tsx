@@ -17,6 +17,10 @@ function TimePicker({slots,selected,choose}:{slots:string[];selected:string;choo
   const times=slots.filter(slot=>dayKey(slot)===active)
   const label=(slot:string)=>new Date(slot).toLocaleDateString(lang,{timeZone:"Asia/Baku",weekday:"long",day:"numeric",month:"long"})
   return <div className="grid gap-4">
+    <button type="button" className="grid gap-1 rounded-2xl border border-primary/25 bg-primary/5 p-4 text-left hover:bg-primary/10" aria-pressed={selected===slots[0]} onClick={()=>choose(slots[0])}>
+      <span className="text-xs text-muted-foreground">{t("Ən yaxın boş vaxt · Bakı","Next available · Baku")}</span>
+      <strong>{label(slots[0])} · {new Date(slots[0]).toLocaleTimeString(lang,{timeZone:"Asia/Baku",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})}</strong>
+    </button>
     {dates.length>1?<label className={fieldStyle}>
       {t("Tarix","Date")}
       <select value={active} onChange={e=>{setDay(e.target.value);choose("")}}>
@@ -46,7 +50,7 @@ export default function Booking() {
     setSlotError(false);
     const {data,error}=await database().rpc("portal_open_slots");
     if(error){setSlotError(true);setSlots([]);return}
-    const available=(data as {starts_at:string}[]).map(row=>row.starts_at);
+    const available=(data as {starts_at:string}[]).map(row=>row.starts_at).sort((a,b)=>Date.parse(a)-Date.parse(b));
     setSlots(available);
     const saved=sessionStorage.getItem("cm-selected-slot");
     setSelected(saved && available.includes(saved)?saved:"");
