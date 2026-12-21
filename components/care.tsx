@@ -51,7 +51,7 @@ export function Passkey({register=false}:{register?:boolean}){
  const {t}=useLang()
  const [message,show]=useState("")
  const [busy,set]=useState(false)
- return <div><Button type="button" disabled={busy} variant="outline" onClick={async()=>{
+ return <div><Button type="button" className="w-full" disabled={busy} variant="outline" onClick={async()=>{
   set(true)
   try{
    const auth=database().auth
@@ -96,7 +96,6 @@ export function Care({uid,events}:{uid:string;events:string[]}){
  const device=(s:string|null)=>s?.match(/iPhone|iPad|Android|Windows|Macintosh|Linux/i)?.[0]??t("Cihaz","Device")
  return <div className={accountTools}>
  <Surveys key={uid} assigned/>
- <Privacy key={"privacy"+uid} uid={uid}/>
  <Progress items={items}/>
  <details><summary className="cursor-pointer font-semibold">{t("Bildirişlər","Notifications")} · {events.length+items.length}</summary>
  <ul className="mt-2 grid gap-2 text-sm">{[...events,...items.map(i=>date(i.created_at)+" · "+i.title)].map((e,i)=><li key={i}>{e}</li>)}</ul></details>
@@ -119,6 +118,7 @@ export function Care({uid,events}:{uid:string;events:string[]}){
   const r=await db.from("care_answers").insert({item_id:i.id,answer})
   setBusy(false);show(r.error?error:t("Cavab göndərildi.","Response submitted."));refresh(n=>n+1)
  }}><textarea name="answer" required maxLength={5000} className="border-b bg-transparent py-3" placeholder={t("Cavablarınız","Your answers")}/><Button disabled={busy}>{t("Göndər","Submit")}</Button></form>)}</div></details>)}
+ <Privacy key={"privacy"+uid} uid={uid}/>
  <details className="border-t pt-3"><summary className="cursor-pointer font-semibold">{t("Cihazlar və təhlükəsizlik","Devices & security")}</summary>
  <div className="mt-3 grid gap-2 text-sm"><Passkey register/>
  {sessions.map((s,i)=><p key={i}>{device(s.device)} · {date(s.started)} {s.current_device&&t("· Bu cihaz","· This device")}</p>)}

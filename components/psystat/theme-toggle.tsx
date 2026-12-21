@@ -33,6 +33,7 @@ export function ThemeToggle() {
     // Keçid anında bütün CSS animasiyalarını söndür: yüzlərlə element eyni anda rəngini animasiya etdikdə səhifə "donur"
     root.classList.add("theme-switching")
     window.setTimeout(() => root.classList.remove("theme-switching"), 80)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",isDark ? "#fbf1f3" : "#1c161a")
     if (isDark) {
       root.classList.remove("dark")
       root.classList.add("light")

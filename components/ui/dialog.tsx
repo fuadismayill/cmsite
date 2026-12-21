@@ -62,7 +62,7 @@ function DialogContent({
         {...props}
       >
         {showCloseButton && (
-          <div className="pointer-events-none sticky top-0 z-20 -mb-4 flex h-0 shrink-0 justify-end">
+          <div className="pointer-events-none sticky top-0 order-first z-20 -mb-4 flex h-0 shrink-0 justify-end">
             <DialogPrimitive.Close
               data-slot="dialog-close"
               className="pointer-events-auto relative top-2 right-2 bg-popover/80 backdrop-blur-sm"

@@ -7,6 +7,30 @@ import Link from "next/link";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLang } from "@/lib/psystat/i18n";
+const dayKey=(slot:string)=>new Date(slot).toLocaleDateString("en-CA",{timeZone:"Asia/Baku"})
+
+function TimePicker({slots,selected,choose}:{slots:string[];selected:string;choose:(slot:string)=>void}){
+  const {lang,t}=useLang()
+  const dates=[...new Set(slots.map(dayKey))]
+  const [day,setDay]=useState("")
+  const active=selected?dayKey(selected):dates.includes(day)?day:dates[0]
+  const times=slots.filter(slot=>dayKey(slot)===active)
+  const label=(slot:string)=>new Date(slot).toLocaleDateString(lang,{timeZone:"Asia/Baku",weekday:"long",day:"numeric",month:"long"})
+  return <div className="grid gap-4">
+    {dates.length>1?<label className={fieldStyle}>
+      {t("Tarix","Date")}
+      <select value={active} onChange={e=>{setDay(e.target.value);choose("")}}>
+        {dates.map(date=><option key={date} value={date}>{label(slots.find(slot=>dayKey(slot)===date)!)}</option>)}
+      </select>
+    </label>:<p className="font-medium">{label(times[0])}</p>}
+    <div className="cm-times">
+      {times.map(slot=><Button key={slot} type="button" aria-pressed={selected===slot} variant={selected===slot?"default":"outline"} onClick={()=>choose(slot)}>
+        {new Date(slot).toLocaleTimeString(lang,{timeZone:"Asia/Baku",hour:"2-digit",minute:"2-digit",hourCycle:"h23"})}
+      </Button>)}
+    </div>
+  </div>
+}
+
 export default function Booking() {
   const { t, lang } = useLang(),
     [busy, setBusy] = useState(false),
@@ -96,6 +120,7 @@ export default function Booking() {
       )}
     >
       <div className="cm-columns">
+        <div className="cm-focus-card">
         <Panel title={t("Vaxt seçimi", "Choose a time")}>
             <fieldset className="grid gap-3">
               <legend className="cm-kicker mb-3">{t("Boş saatlar · Bakı vaxtı","Available times · Baku time")}</legend>
@@ -103,18 +128,23 @@ export default function Booking() {
               {slotError ? <Button type="button" variant="outline" onClick={loadSlots}>{t("Saatlar yüklənmədi · Yenilə","Unable to load times · Retry")}</Button> :
                slots===null ? <p role="status">{t("Yüklənir…","Loading…")}</p> :
                !slots.length ? <p className="py-2 leading-7">{t("Hazırda seçim üçün boş saat yoxdur.","There are no available times right now.")}</p> :
-               <div className="flex flex-wrap gap-2">{slots.map(slot=><Button key={slot} type="button" aria-pressed={selected===slot} variant={selected===slot?"default":"outline"} onClick={()=>{setSelected(slot);sessionStorage.setItem("cm-selected-slot",slot);setReview(null);setStatus("")}}>{new Date(slot).toLocaleString(lang,{timeZone:"Asia/Baku",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</Button>)}</div>}
+               <TimePicker slots={slots} selected={selected} choose={slot=>{
+                 setSelected(slot)
+                 if(slot)sessionStorage.setItem("cm-selected-slot",slot)
+                 else sessionStorage.removeItem("cm-selected-slot")
+                 setReview(null)
+                 setStatus("")
+               }}/>}
             </fieldset>
-          {signedIn && <Waitlist key={signedIn} email={signedIn}/>}
           {signedIn===null ? <p role="status">{t("Hesab yoxlanılır…","Checking your account…")}</p> : !signedIn ? (
-            <div className="grid gap-3 border-t pt-4">
-              <p className="text-sm text-muted-foreground">{t("Sorğunu göndərmək üçün hesabınıza daxil olun.","Sign in to send your request.")}</p>
-              <div className="flex flex-wrap gap-2">
+            <div className="grid gap-4 border-t pt-5">
+              <p className="text-sm text-muted-foreground">{slots?.length===0&&!slotError?t("Gözləmə siyahısına yazılmaq üçün hesabınıza daxil olun.","Sign in to join the waitlist."):t("Sorğunu göndərmək üçün hesabınıza daxil olun.","Sign in to send your request.")}</p>
+              <div className="cm-book-actions">
                 <Link className={buttonVariants()} href="/kabinet?next=gorus">{t("Daxil ol","Sign in")}</Link>
                 <Link className={buttonVariants({variant:"outline"})} href="/kabinet?mode=register&next=gorus">{t("Hesab yarat","Create account")}</Link>
               </div>
             </div>
-          ) : <form onSubmit={submit} onChange={()=>setReview(null)} className="grid gap-5 border-t pt-4">
+          ) : !!slots?.length && <form onSubmit={submit} onChange={()=>setReview(null)} className="grid gap-5 border-t pt-4">
             <input type="hidden" name="time" value={selected}/>
             <label className={fieldStyle}>
               {t("Telefon və ya e-poçt", "Phone or email")}
@@ -138,9 +168,15 @@ export default function Booking() {
                 ? t("Göndərilir…", "Sending…")
                 : review ? t("Sorğunu göndər", "Send request") : t("Davam et", "Continue")}
             </Button>
-            {status && <div role={sent ? "status" : "alert"} className={sent ? "cm-notice" : "cm-notice cm-error"}><p>{status}</p>{sent && <Link href="/kabinet#gorusler" className="mt-2 inline-block font-medium text-primary underline">{t("Görüşlərimə bax","View my appointments")}</Link>}</div>}
           </form>}
+            {status && <div role={sent ? "status" : "alert"} className={sent ? "cm-notice" : "cm-notice cm-error"}><p>{status}</p>{sent && <Link href="/kabinet#gorusler" className="mt-2 inline-block font-medium text-primary underline">{t("Görüşlərimə bax","View my appointments")}</Link>}</div>}
+          {signedIn&&slots&&!slotError&&(slots.length?
+            <details className="cm-visit-actions">
+              <summary>{t("Uyğun vaxt tapmadınız?","No suitable time?")}</summary>
+              <Waitlist key={signedIn} email={signedIn}/>
+            </details>:<Waitlist key={signedIn} email={signedIn}/>)}
         </Panel>
+        </div>
         <aside>
           <Panel title={signedIn?t("Sorğudan sonra","After your request"):t("Görüş necə ayarlanır?","How to book")}>
             {signedIn ? <>

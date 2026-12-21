@@ -7,8 +7,9 @@ import {
   CalendarRange,
   BookOpenText,
   CircleUserRound,
-  Ellipsis,
+  Menu, SlidersHorizontal,
 } from "lucide-react";
+import { Popover } from "@base-ui/react/popover";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/lib/psystat/i18n";
 import { ThemeToggle } from "./psystat/theme-toggle";
@@ -58,7 +59,7 @@ function Brand() {
   );
 }
 export function PortalShell({ children,links }: { children: React.ReactNode;links:Entry[] }) {
-  const { t } = useLang(),
+  const { t, lang } = useLang(),
     path = usePathname(),
     router = useRouter();
   const [signedIn, setSignedIn] = useState(false),
@@ -102,7 +103,7 @@ export function PortalShell({ children,links }: { children: React.ReactNode;link
   ]
   const navigation=([href,label]:string[])=><Link key={href} onClick={()=>setMore(false)} aria-current={path===href?"page":undefined} className="py-1.5 hover:underline aria-[current=page]:underline underline-offset-4" href={href}>{label}</Link>
   const settings = (
-    <div className="grid gap-4">
+    <div className="cm-settings">
       <div className="flex items-center justify-between">
         {t("Dil", "Language")}
         <LanguageToggle />
@@ -139,16 +140,31 @@ export function PortalShell({ children,links }: { children: React.ReactNode;link
             </nav>
             <div className="flex items-center gap-2">
               <Link className={buttonVariants({variant:"ghost",className:"hidden! lg:inline-flex!"})} href="/kabinet">{signedIn?t("Kabinetim","My account"):t("Şəxsi kabinet","Account")}</Link>
-              <Link className={buttonVariants({size:"sm"})} href="/gorus">{t("Görüş al","Book a meeting")} <ArrowUpRight/></Link>
-              <div className="hidden items-center gap-2 lg:flex"><LanguageToggle/><ThemeToggle/><NewYearToggle/></div>
+              {path!=="/gorus"&&<Link className={buttonVariants({size:"sm",className:"hidden! lg:inline-flex!"})} href="/gorus">{t("Görüş al","Book a meeting")} <ArrowUpRight/></Link>}
+              <Popover.Root>
+                <Popover.Trigger aria-label={t("Dil və görünüş","Language and appearance")} className="cm-menu-button hidden lg:inline-flex">
+                  <SlidersHorizontal size={16}/>{lang.toUpperCase()}<ChevronDown size={14}/>
+                </Popover.Trigger>
+                <Popover.Portal>
+                  <Popover.Positioner side="bottom" align="end" sideOffset={12} className="z-50">
+                    <Popover.Popup className="cm-popover">
+                      <Popover.Title className="cm-serif text-2xl">{t("Dil və görünüş","Language and appearance")}</Popover.Title>
+                      {settings}
+                    </Popover.Popup>
+                  </Popover.Positioner>
+                </Popover.Portal>
+              </Popover.Root>
               <Dialog open={more} onOpenChange={setMore}>
-                <DialogTrigger aria-label={t("Menyu","Menu")} className="grid size-10 place-items-center lg:hidden"><Ellipsis size={22}/></DialogTrigger>
+                <DialogTrigger aria-label={t("Menyu","Menu")} className="cm-menu-button inline-flex lg:hidden"><Menu size={18}/>{t("Menyu","Menu")}</DialogTrigger>
                 <DialogContent className="workspace-more-sheet max-h-[85dvh] overflow-y-auto">
-                  <DialogTitle>{t("Menyu","Menu")}</DialogTitle>
-                  <nav aria-label={t("Əsas menyu","Main menu")} className="mb-3 grid gap-1 border-b pb-3">
-                    {[...main,...guide].map(navigation)}
+                  <DialogTitle className="cm-serif text-3xl">{t("Menyu","Menu")}</DialogTitle>
+                  <nav aria-label={t("Əsas menyu","Main menu")} className="cm-menu-links">
+                    {[...main.slice(0,2),...guide].map(navigation)}
                   </nav>
-                  {settings}
+                  <div>
+                    <h3 className="cm-kicker">{t("Dil və görünüş","Language and appearance")}</h3>
+                    {settings}
+                  </div>
                 </DialogContent>
               </Dialog>
             </div>

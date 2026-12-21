@@ -1,8 +1,9 @@
 "use client";
 import {Care,Passkey,Countdown,GoogleCalendar} from "@/components/care"
 import { useEffect, useState, type FormEvent } from "react";
-import { ChevronDown, ClipboardCheck, Clock, ArrowUpRight } from "lucide-react";
+import { CalendarDays, UserRound, Bell, LogOut, RefreshCw, ChevronDown, ClipboardCheck, Clock, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { Popover } from "@base-ui/react/popover";
 import type { User } from "@supabase/supabase-js";
 import { database } from "@/lib/portal";
 import { Screen, Panel, fieldStyle } from "@/components/portal-content";
@@ -239,30 +240,40 @@ export default function Account() {
         <p role="status">{t("Yüklənir…", "Loading…")}</p>
       ) : user ? (
         <>
-          <div className="mb-8 flex flex-wrap items-center gap-3">
-            <Link href="/gorus" className={buttonVariants()}>{t("Yeni görüş","New appointment")}</Link>
-            <Button variant="outline" onClick={() => refresh((n) => n + 1)}>
-              {t("Yenilə", "Refresh")}
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={async () => {
-                const r = await database().auth.signOut({ scope: "local" });
-                setMessage(r.error ? "error" : "");
-              }}
-            >
-              {t("Çıxış", "Sign out")}
-            </Button>
+          <div className="cm-toolbar">
+            <Link href="/gorus" className={buttonVariants()}><CalendarDays/>{t("Yeni görüş","New appointment")}</Link>
+            <Popover.Root>
+              <Popover.Trigger className="cm-menu-button inline-flex"><UserRound size={16}/>{t("Hesab","Account")}<ChevronDown size={14}/></Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Positioner side="bottom" align="end" sideOffset={8} className="z-50">
+                  <Popover.Popup className="cm-popover cm-account-menu">
+                    <Popover.Title className="mb-2 truncate font-medium">{user.email}</Popover.Title>
+                    <Popover.Close onClick={()=>refresh(n=>n+1)}><RefreshCw/>{t("Yenilə","Refresh")}</Popover.Close>
+                    <Popover.Close onClick={async()=>{
+                      const r=await database().auth.signOut({scope:"local"})
+                      setMessage(r.error?"error":"")
+                    }}><LogOut/>{t("Çıxış","Sign out")}</Popover.Close>
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
           </div>
-          <div className="cm-account">
-          {nextVisit && <Panel title={t("Növbəti görüş","Next appointment")}>
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">{date(nextVisit.scheduled_at??nextVisit.requested_at)}</p><p className="text-sm font-medium text-primary">{states[nextVisit.status]}</p>{nextVisit.status==="confirmed" && <Countdown date={nextVisit.scheduled_at??nextVisit.requested_at}/>} </div><a className={buttonVariants({variant:"outline"})} href={"#gorus-"+nextVisit.id}>{t("Görüşü idarə et","Manage appointment")}</a></div>
-          </Panel>}
+          {nextVisit&&<section className="cm-focus-card cm-upcoming">
+            <div className="grid gap-2">
+              <h2 className="cm-kicker">{t("Növbəti görüş","Next appointment")}</h2>
+              <p className="cm-serif text-3xl">{date(nextVisit.scheduled_at??nextVisit.requested_at)}</p>
+              <p className="text-sm font-medium">{states[nextVisit.status]}</p>
+              {nextVisit.status==="confirmed"&&<Countdown date={nextVisit.scheduled_at??nextVisit.requested_at}/>}
+            </div>
+            <a className={buttonVariants({variant:"outline"})} href={"#gorus-"+nextVisit.id}>{t("Görüşə bax","View appointment")}<ArrowUpRight/></a>
+          </section>}
           <nav aria-label={t("Kabinet bölmələri","Account sections")} className="cm-jumps">
-            <a href="#gorusler" className="cm-text-link">{t("Görüşlərim","My appointments")}</a>
-            <a href="#neticeler" className="cm-text-link">{t("Nəticələrim","My results")}</a>
-            <a href="#ilk-gorus" className="cm-text-link">{t("İlk görüş məlumatları","First visit details")}</a>
+            <a href="#neticeler"><ClipboardCheck/>{t("Nəticələrim","My results")}</a>
+            <a href="#gorusler"><CalendarDays/>{t("Görüşlərim","Appointments")}</a>
+            <a href="#ilk-gorus"><UserRound/>{t("İlk görüş","First visit")}</a>
+            <a href="#hesab"><Bell/>{t("Bildirişlər və hesab","Activity and account")}</a>
           </nav>
+          <div className="cm-account">
             <section id="neticeler" className="min-w-0 scroll-mt-36"><Panel title={t("Nəticələrim", "My results")}>
               {own?.results.length ? own.results.map(r => (
                 <details key={r.id} className="group border-b pb-4 last:border-0 last:pb-0">
@@ -300,21 +311,27 @@ export default function Account() {
                         <span className="cm-serif text-4xl">{day.getDate()}</span>
                         <span className="mt-1 text-xs font-medium">{day.toLocaleDateString(locale,{month:"short"})}</span>
                       </time>
-                      <div className="grid min-w-0 justify-items-start gap-2">
+                      <div className="grid min-w-0 grid-cols-1 justify-items-start gap-2">
                         <strong className={"text-sm "+tone}>{states[v.status] ?? v.status}</strong>
                         <span className="flex items-start gap-2 text-sm text-muted-foreground"><Clock size={16} className="mt-0.5 shrink-0" aria-hidden="true"/>{date(when)}</span>
-                        {day.getTime()>Date.now() && ["requested","confirmed","proposed"].includes(v.status) && <div className="flex flex-wrap gap-2">
-                          {v.status==="confirmed" && <Button variant="outline" size="sm" onClick={()=>addToCalendar(v)}>Apple Calendar (.ics)</Button>}
-                          {v.status==="confirmed" && <GoogleCalendar date={v.scheduled_at??v.requested_at}/>} 
-                          <Button variant="ghost" size="sm" disabled={busy} onClick={()=>cancelVisit(v.id)}>{t("Ləğv et","Cancel")}</Button>
-                        </div>}
-                        {v.status==="confirmed" && day.getTime()>Date.now() && <div className="grid w-full gap-2">
-                          {v.reschedule_at && <p className="text-xs text-muted-foreground">{t("Dəyişiklik təsdiq gözləyir","Time change pending")} · {date(v.reschedule_at)}</p>}
+                        {v.reschedule_at&&v.status==="confirmed"&&<p className="text-xs text-muted-foreground">{t("Dəyişiklik təsdiq gözləyir","Time change pending")} · {date(v.reschedule_at)}</p>}
+                        {day.getTime()>Date.now()&&["requested","confirmed","proposed"].includes(v.status)&&
+                          <details className="cm-visit-actions">
+                            <summary>{t("Görüşü idarə et","Manage appointment")} <ChevronDown size={16}/></summary>
+                            <div className="grid min-w-0 gap-3 pt-3">
+                              {v.status==="confirmed"&&<>
                           <Button variant="outline" size="sm" disabled={busy} onClick={()=>change?.id===v.id?setChange(null):void openChange(v.id)}>{change?.id===v.id?t("Bağla","Close"):t("Vaxtı dəyiş","Reschedule")}</Button>
                           {change?.id===v.id && <form className="grid gap-2" onSubmit={e=>{e.preventDefault();void requestChange(v.id,String(new FormData(e.currentTarget).get("target")??""))}}>
                             {change.slots.length ? <><label className="grid gap-1 text-sm">{t("Yeni saat · Bakı vaxtı","New time · Baku time")}<select required name="target" defaultValue="" className="min-w-0 max-w-full bg-transparent"><option value="" disabled>{t("Saatı seçin","Choose a time")}</option>{change.slots.map(slot=><option key={slot} value={slot}>{new Date(slot).toLocaleString(lang,{timeZone:"Asia/Baku"})}</option>)}</select></label><Button type="submit" disabled={busy}>{t("Dəyişiklik sorğusu göndər","Request time change")}</Button></>:<p className="text-sm">{t("Boş saat yoxdur.","No available times.")}</p>}
                           </form>}
-                        </div>}
+                                <div className="flex flex-wrap gap-2">
+                                  <Button variant="outline" size="sm" onClick={()=>addToCalendar(v)}>Apple Calendar (.ics)</Button>
+                                  <GoogleCalendar date={when}/>
+                                </div>
+                              </>}
+                              <Button variant="ghost" className="justify-self-start text-destructive" size="sm" disabled={busy} onClick={()=>cancelVisit(v.id)}>{t("Görüşü ləğv et","Cancel appointment")}</Button>
+                            </div>
+                          </details>}
                         {v.status==="proposed" && v.scheduled_at && <p className="text-xs text-muted-foreground">{t("İlk seçiminiz","Originally requested")} · {date(v.requested_at)}</p>}
                       </div>
                     </article>
@@ -340,14 +357,14 @@ export default function Account() {
               <Button type="submit" disabled={busy}>{t("Məlumatları saxla","Save details")}</Button>
             </form>}
           </Panel></section>
-          <Panel title={t("Bildirişlər və hesab","Activity and account")}>
+          <section id="hesab" className="scroll-mt-24"><Panel title={t("Bildirişlər və hesab","Activity and account")}>
             <Care key={user.id} uid={user.id} events={[...(own?.results??[]).map(i=>date(i.published_at)+" · "+i.title),...(own?.visits??[]).map(v=>date(v.scheduled_at??v.requested_at)+" · "+states[v.status])]}/>
-          </Panel>
+          </Panel></section>
           </div>
         </>
       ) : (
         <div className="cm-columns">
-          <div className="min-w-0">
+          <div className="cm-focus-card cm-auth">
           <Panel
             title={
               registration
@@ -356,7 +373,7 @@ export default function Account() {
             }
           >
             {notice}
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b pb-4 text-sm">
               {registration?t("Hesabınız var?","Already registered?"):t("İlk dəfə buradasınız?","New here?")}
               <button type="button" disabled={busy} className="cm-text-link" onClick={()=>{
                 setRegistration(!registration)
