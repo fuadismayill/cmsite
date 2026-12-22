@@ -440,3 +440,22 @@
 .cm-service-tile:nth-child(3n+2) {background:linear-gradient(145deg,var(--card),#60d9d72b)}
 .cm-service-tile:nth-child(3n) {background:linear-gradient(145deg,var(--card),#f6758630)}
 @media(prefers-reduced-motion:reduce){.cm-masthead{transition:none}}
+
+.cm-section-dock {background:var(--card);border-color:var(--border);border-radius:1.2rem;padding:.25rem}
+.cm-section-dock a[aria-current="page"],.cm-section-dock button[aria-expanded="true"] {background:var(--primary);color:var(--primary-foreground);border-radius:.95rem;font-weight:650}
+.cm-section-dock :is(a,button):focus-visible {outline:2px solid var(--ring);outline-offset:-2px}
+
+.cm-masthead {border-radius:1.1rem;background:var(--card);backdrop-filter:none}
+.cm-masthead nav a[aria-current="page"] {text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.45em}
+.cm-answer-progress {display:grid;gap:.55rem;padding:1rem;border:1px solid var(--border);border-radius:1rem;background:var(--card);font-size:.875rem}
+.cm-answer-progress>div {display:flex;justify-content:space-between;gap:.75rem}
+.cm-answer-progress strong {font-variant-numeric:tabular-nums}
+.cm-answer-progress progress {width:100%;height:.55rem;accent-color:var(--primary)}
+.cm-answer-progress button {min-height:2.75rem;justify-self:start;text-align:start;color:var(--primary);text-decoration:underline;text-underline-offset:.2em}
+.cm-survey .cm-question-title {margin-bottom:.75rem;font-weight:650;line-height:1.5}
+.cm-question-title span {display:inline-grid;place-items:center;min-width:1.65rem;height:1.65rem;margin-inline-end:.3rem;border-radius:.55rem;background:var(--muted);font-variant-numeric:tabular-nums}
+.cm-survey .cm-answer-option {display:flex;align-items:center;gap:.8rem;min-height:3rem;padding:.65rem .9rem;border:1px solid var(--border);border-radius:.85rem;background:var(--card);cursor:pointer}
+.cm-answer-option input {flex:none;accent-color:var(--primary)}
+.cm-survey .cm-answer-option:has(:checked) {border-color:var(--primary);box-shadow:inset 3px 0 var(--primary);background:color-mix(in srgb,var(--primary) 8%,var(--card))}
+.cm-survey .cm-answer-option:focus-within,.cm-answer-text:focus-visible {outline:2px solid var(--ring);outline-offset:2px}
+.cm-answer-text {width:100%;min-height:6rem;padding:.85rem;border:1px solid var(--border);border-radius:.85rem;background:var(--card);resize:vertical}

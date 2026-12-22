@@ -276,9 +276,8 @@ export function PortalShell({ children,links,channels }: { children: React.React
           </div>
         </footer>
       </div>
-      <nav aria-label={t("Mobil menyu","Mobile navigation")} className="winter-dock workspace-mobile-nav fixed z-30 mx-auto max-w-md rounded-[1.75rem] border border-border/70 bg-card/95 p-1 shadow-lg backdrop-blur-md lg:hidden">
+      <nav aria-label={t("Mobil menyu","Mobile navigation")} className="cm-section-dock winter-dock workspace-mobile-nav fixed z-30 mx-auto max-w-md rounded-[1.75rem] border border-border/70 bg-card/95 p-1 shadow-lg backdrop-blur-md lg:hidden">
         <div className="relative isolate grid grid-cols-5">
-          {current&&<span aria-hidden="true" className="absolute inset-y-0 left-0 -z-10 w-1/5 rounded-3xl cm-prism-dock-slider transition-transform motion-reduce:transition-none" style={{transform:"translateX("+100*routes.indexOf(current)+"%)"}}/>}
           {routes.map(({href,short,en,icon:Icon})=>
             <Link key={href} href={href} aria-current={href===current?.href?"page":undefined}
               className={cn("cm-prism-nav flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium",href===current?.href?"text-primary":"text-muted-foreground")}>

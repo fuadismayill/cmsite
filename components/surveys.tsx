@@ -68,7 +68,14 @@ function SurveyCard({form}:{form:Survey}){
       <h2 className="cm-serif text-3xl">{form.title}</h2>
       {form.anonymous&&<p className="text-sm">{t("Anonim sorğu. Şəxsi məlumat yazmayın.","Anonymous survey. Avoid identifying details.")}</p>}
       {form.deadline&&<time>{t("Son tarix","Due")} · {new Date(form.deadline).toLocaleString()}</time>}
-      <label className="flex items-center gap-3 text-sm"><progress className="w-full accent-primary" value={filled} max={visible.length}/>{filled}/{visible.length}</label>
+      <div className="cm-answer-progress">
+        <div><span>{t("Cavablandırılan suallar","Questions answered")}</span><strong>{filled} / {visible.length}</strong></div>
+        <progress aria-label={t("Sorğunun gedişi","Survey progress")} value={filled} max={Math.max(1,visible.length)}/>
+        {!review && filled<visible.length && <button type="button" onClick={()=>{
+          const next=visible.find(q=>!String(answers[q.key]??"").trim())
+          if(next)document.getElementById(form.id+"-"+next.key)?.querySelector<HTMLElement>("textarea,input")?.focus()
+        }}>{t("İlk cavabsız suala keç","Go to first unanswered question")}</button>}
+      </div>
     </header>
     {review && <section className="grid gap-3">
       <h3 ref={reviewTitle} tabIndex={-1} className="text-xl font-semibold">{t("Cavablarınızı yoxlayın","Check your answers")}</h3>
@@ -81,9 +88,9 @@ function SurveyCard({form}:{form:Survey}){
       </div>)}</dl>
     </section>}
     {!review && visible.map((q,i)=><fieldset id={form.id+"-"+q.key} key={q.key} disabled={state==="busy"} className="grid min-w-0 gap-2">
-      <legend className="mb-3 font-medium">{i+1}. {q.prompt}</legend>
-      {q.kind==="text"?<textarea required maxLength={2000} className="min-w-0 border-b bg-transparent py-3" aria-label={q.prompt} value={answers[q.key]??""} onChange={e=>setAnswers({...answers,[q.key]:e.target.value})}/>:
-      q.options.map((option,index)=><label key={index} className="flex cursor-pointer items-center gap-3 border-b py-3 transition-colors has-checked:border-primary has-checked:font-semibold">
+      <legend className="cm-question-title"><span>{i+1}</span> {q.prompt}</legend>
+      {q.kind==="text"?<textarea required maxLength={2000} className="cm-answer-text" aria-label={q.prompt} value={answers[q.key]??""} onChange={e=>setAnswers({...answers,[q.key]:e.target.value})}/>:
+      q.options.map((option,index)=><label key={index} className="cm-answer-option">
         <input type="radio" required className="accent-primary" name={q.key} checked={answers[q.key]===index+1} onChange={()=>setAnswers({...answers,[q.key]:index+1})}/>{option}
       </label>)}
     </fieldset>)}
