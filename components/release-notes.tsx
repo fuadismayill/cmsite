@@ -5,7 +5,7 @@ import { useLang } from "@/lib/psystat/i18n"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { WifiOff, X } from "lucide-react"
 
-const version = "5.0.0-beta.1"
+import { version } from "../package.json"
 export function ReleaseNotes() {
   const {t} = useLang()
   const [offline,setOffline] = useState(false)
@@ -52,7 +52,11 @@ export function ReleaseNotes() {
         <DialogTitle>{title}</DialogTitle>
         <div className="grid gap-4 text-sm leading-6">
           <strong>v{version}</strong>
+          <p>{t("Səhifə və xidmətləri menyudan axtarın. Sorğuda ilk cavabsız suala keçin, göndərməzdən əvvəl cavabları yoxlayıb dəyişin.","Search pages and services from the menu. Jump to the first unanswered question, review your answers and edit them before submitting.")}</p>
+          <details className="border-t pt-3">
+            <summary className="cursor-pointer">v5.0.0-beta.1</summary>
           <p>{t("Görüş üçün ən yaxın boş vaxtı seçin, e-poçt keçidi ilə daxil olun və məqalələri kabinetdə saxlayın.","Choose the next available time, sign in by email link and save articles in your account.")}</p>
+          </details>
           <details className="border-t pt-3">
             <summary className="cursor-pointer">v4.2.0-beta.2</summary>
             <p className="mt-2">{t("Yeni menyu, dil və görünüş seçimləri.","New navigation, language and appearance settings.")}</p>
