@@ -7,7 +7,7 @@ import {
   CalendarRange,
   BookOpenText,
   CircleUserRound,
-  Menu, Globe2, ArrowUp,
+  Menu, Globe2, ArrowUp, Search,
 } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
 import { cn } from "@/lib/utils";
@@ -66,6 +66,20 @@ export function PortalShell({ children,links,channels }: { children: React.React
   useEffect(()=>{
     if("serviceWorker" in navigator)void navigator.serviceWorker.register("/sw.js").catch(()=>{})
   },[])
+  const [searchOpen,setSearchOpen]=useState(false)
+  const [query,setQuery]=useState("")
+  useEffect(()=>{
+    if(path==="/respond")return
+    function shortcut(event:KeyboardEvent){
+      if(!event.isComposing && (event.ctrlKey || event.metaKey) && event.key.toLowerCase()==="k"){
+        event.preventDefault()
+        setMore(false)
+        setSearchOpen(open=>!open)
+      }
+    }
+    window.addEventListener("keydown",shortcut)
+    return ()=>window.removeEventListener("keydown",shortcut)
+  },[path])
   const [compact,setCompact] = useState(false)
   useEffect(()=>{
     const scroll = () => setCompact(window.scrollY > 80)
@@ -88,6 +102,8 @@ export function PortalShell({ children,links,channels }: { children: React.React
   }, [router]);
   useEffect(() => {
     setMore(false);
+    setSearchOpen(false);
+    setQuery("");
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute(
@@ -112,6 +128,11 @@ export function PortalShell({ children,links,channels }: { children: React.React
     ["/suallar",t("Tez-tez verilən suallar","FAQ")],
     ["/qaydalar",t("Görüş qaydaları","Policies")]
   ]
+  const destinations = [...new Map([
+    ...routes.map(r=>[r.href,t(r.az,r.en)]), ...main, ...guide,
+    ...services.map(i=>["/xidmetler/"+i.id,t(i.title,i.title_en||i.title)])
+  ].map(([href,label])=>[href,label] as const)).entries()]
+  const matches=destinations.filter(([,label])=>label.toLocaleLowerCase(lang).includes(query.trim().toLocaleLowerCase(lang)))
   const accountLabel = signedIn ? t("Kabinetim", "My account") : t("Daxil ol", "Sign in")
   const navigation=([href,label]:string[])=><Link key={href} onClick={()=>setMore(false)} aria-current={path===href||path.startsWith(href+"/")?"page":undefined} className="inline-flex min-h-10 items-center rounded-lg transition-colors hover:text-primary aria-[current=page]:text-primary" href={href}>{label}</Link>
   const settings = (
@@ -168,6 +189,17 @@ export function PortalShell({ children,links,channels }: { children: React.React
               {navigation(guide[2])}
             </nav>
             <div className="flex items-center gap-1 sm:gap-2">
+              <Dialog open={searchOpen} onOpenChange={open=>{setSearchOpen(open);if(!open)setQuery("")}}>
+                <DialogTrigger className="grid size-10 place-items-center rounded-full hover:bg-muted" aria-label={t("Səhifə və xidmət axtar","Find a page or service")} aria-keyshortcuts="Control+k Meta+k"><Search size={18}/></DialogTrigger>
+                <DialogContent className="grid max-h-[80dvh] min-w-0 grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden sm:max-w-lg">
+                  <DialogTitle>{t("Səhifələr və xidmətlər","Pages and services")}</DialogTitle>
+                  <input autoFocus type="search" value={query} onChange={e=>setQuery(e.target.value)} aria-label={t("Axtarış","Search")} placeholder={t("Səhifə və ya xidmət adı","Page or service name")} className="min-h-11 rounded-xl border bg-background px-3 text-base"/>
+                  <div className="grid overflow-y-auto">
+                    {matches.map(([href,label])=><Link key={href} href={href} onClick={()=>{setSearchOpen(false);setQuery("")}} className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 hover:bg-muted focus-visible:bg-muted">{label}<ArrowUpRight size={16} aria-hidden/></Link>)}
+                    {!matches.length && <p role="status" className="p-3">{t("Nəticə tapılmadı.","No results found.")}</p>}
+                  </div>
+                </DialogContent>
+              </Dialog>
               <Popover.Root>
                 <Popover.Trigger aria-label={t("Dil və görünüş","Language and appearance")} className="cm-display-trigger">
                   <Globe2 size={17} aria-hidden/>{lang.toUpperCase()}
