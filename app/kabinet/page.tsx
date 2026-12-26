@@ -14,6 +14,7 @@ import { Screen, Panel, fieldStyle } from "@/components/portal-content";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLang } from "@/lib/psystat/i18n";
+import { TurnstileCaptcha } from "@/components/turnstile-captcha";
 type Result = {
   id: string;
   title: string;
@@ -55,7 +56,7 @@ export default function Account() {
       window.removeEventListener("focus", focus);
     };
   }, []);
-  const [magic,setMagic] = useState(false)
+  const [magic,setMagic] = useState(false)\n  const [captchaToken,setCaptchaToken] = useState("");\n  const [captchaReset,setCaptchaReset] = useState(0);\n  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
   async function emailLogin(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if(busy)return
@@ -160,8 +161,8 @@ export default function Account() {
                 emailRedirectTo: "https://chinaramammadova.com/kabinet",
               },
             })
-          : await auth.signInWithPassword({ email, password });
-      if(r.error){setMessage(r.error.status===429?'limit':r.error.code==='email_not_confirmed'?'confirm':r.error.code==='weak_password'?'weak':r.error.code==='invalid_credentials'?'credentials':'error');return}
+          : await auth.signInWithPassword({ email, password, options: { captchaToken } });
+      if(r.error){setCaptchaToken("");setCaptchaReset(n=>n+1);setMessage(r.error.status===429?'limit':r.error.code==='email_not_confirmed'?'confirm':r.error.code==='weak_password'?'weak':r.error.code==='invalid_credentials'?'credentials':'error');return}
       form.reset();
       if (!r.data.session) setMessage("confirm");
     } catch {
@@ -171,7 +172,7 @@ export default function Account() {
     }
   }
   const messages: Record<string, string> = {
-    link:t("Bu e-poçtla hesabınız varsa, göndərilən giriş keçidini açın. Spam qovluğunu da yoxlayın.","If you have an account, open the sign-in link in your email. Check spam too."),
+    link:t("Bu e-poçtla hesabınız varsa, göndərilən giriş keçidini açın. Spam qovluğunu da yoxlayın.","If you have an account, open the sign-in link in your email. Check spam too."),\n    captcha:t("Davam etmək üçün əvvəlcə Cloudflare CAPTCHA təsdiqini tamamlayın.","Complete the Cloudflare CAPTCHA before continuing."),
     callback: t("Giriş tamamlanmadı. Yenidən cəhd edin və ya e-poçtla daxil olun.", "Sign-in was not completed. Try again or use email."),
     intake_saved:t("İlk görüş məlumatları saxlanıldı.","First visit details saved."),
     credentials:t("E-poçtu və şifrəni yoxlayıb yenidən daxil olun.","Check your email and password and sign in again."),
