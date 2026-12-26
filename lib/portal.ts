@@ -16,6 +16,13 @@ export function database() {
   return (instance ??= createClient(
     projectUrl,
     publicKey,
-    { auth: { experimental: { passkey: true } } },
+    {
+      auth: {
+        flowType: "pkce",
+        detectSessionInUrl: true,
+        persistSession: true,
+        autoRefreshToken: true,
+      },
+    },
   ));
 }
