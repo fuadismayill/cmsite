@@ -38,7 +38,10 @@ const nextConfig = {
       },
       {
         source: "/kabinet",
-        headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
       },
       {
         source: "/auth/:path*",
