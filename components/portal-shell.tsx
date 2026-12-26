@@ -63,9 +63,6 @@ export function PortalShell({ children,links,channels }: { children: React.React
   const { t, lang } = useLang(),
     path = usePathname(),
     router = useRouter();
-  useEffect(()=>{
-    if("serviceWorker" in navigator)void navigator.serviceWorker.register("/sw.js").catch(()=>{})
-  },[])
   const [searchOpen,setSearchOpen]=useState(false)
   const [query,setQuery]=useState("")
   useEffect(()=>{
