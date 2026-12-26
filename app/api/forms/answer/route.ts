@@ -31,13 +31,35 @@ export async function POST(request: NextRequest) {
   }
 
   const contentLength = Number(request.headers.get("content-length") || 0);
-  if (contentLength > 120_000) return json({ error: "Sorğu çox böyükdür." }, 413);
+  if (Number.isFinite(contentLength) && contentLength > 120_000) {
+    return json({ error: "Sorğu çox böyükdür." }, 413);
+  }
 
   let body: any;
   try {
-    const raw = await request.text();
-    if (raw.length > 120_000) return json({ error: "Sorğu çox böyükdür." }, 413);
-    body = JSON.parse(raw);
+    // Enforce the limit while streaming; checking after request.text() would still
+    // allow an oversized body to be fully buffered in memory.
+    const reader = request.body?.getReader();
+    if (!reader) return json({ error: "Sorğu gövdəsi boşdur." }, 400);
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 120_000) {
+        await reader.cancel();
+        return json({ error: "Sorğu çox böyükdür." }, 413);
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch { return json({ error: "Yanlış sorğu formatı." }, 400); }
   if (!body || typeof body !== "object" || !UUID.test(body.formId || "") ||
       !UUID.test(body.nonce || "") || !body.answers || typeof body.answers !== "object" ||
@@ -58,8 +80,10 @@ export async function POST(request: NextRequest) {
       return json({ error: "Göndərməzdən əvvəl CAPTCHA təsdiqini tamamlayın." }, 400);
     }
 
-    const forwarded = request.headers.get("x-forwarded-for");
-    const ip = request.headers.get("x-real-ip") || (forwarded ? forwarded.split(",")[0]?.trim() : "") || "unknown";
+    // On Vercel, x-real-ip is supplied by the trusted edge. Do not use the
+    // first x-forwarded-for value: clients can prepend spoofed values there.
+    const edgeIp = request.headers.get("x-real-ip")?.trim();
+    const ip = edgeIp && edgeIp.length <= 64 ? edgeIp : "unknown";
     const verifyBody = new URLSearchParams({
       secret: turnstileSecret,
       response: body.captchaToken,
