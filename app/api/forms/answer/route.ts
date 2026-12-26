@@ -1,0 +1,108 @@
+import { createHmac } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const SUPABASE_URL = "https://ktrprrplobzkjpbzkxab.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-RTvwkHTL6EM-Vi4qS5-vw_4HJmcn3U";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const json = (body: unknown, status = 200) =>
+  NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
+
+function client(key: string, accessToken?: string) {
+  return createClient(SUPABASE_URL, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    ...(accessToken ? { global: { headers: { Authorization: `Bearer ${accessToken}` } } } : {}),
+  });
+}
+
+export async function POST(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
+    return json({ error: "Origin yoxlaması uğursuz oldu." }, 403);
+  }
+
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret || !turnstileSecret) {
+    return json({ error: "Server təhlükəsizlik konfiqurasiyası tamamlanmayıb." }, 503);
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 120_000) return json({ error: "Sorğu çox böyükdür." }, 413);
+
+  let body: any;
+  try { body = await request.json(); } catch { return json({ error: "Yanlış sorğu formatı." }, 400); }
+  if (!body || typeof body !== "object" || !UUID.test(body.formId || "") ||
+      !UUID.test(body.nonce || "") || !body.answers || typeof body.answers !== "object" ||
+      Array.isArray(body.answers) || JSON.stringify(body.answers).length > 100_000) {
+    return json({ error: "Sorğu məlumatları düzgün deyil." }, 400);
+  }
+
+  const publicClient = client(SUPABASE_PUBLISHABLE_KEY);
+  const { data: forms, error: formError } = await publicClient.rpc("read_forms", { target: body.formId });
+  if (formError || !Array.isArray(forms) || !forms.some((form: any) => form.id === body.formId)) {
+    return json({ error: "Sorğu mövcud deyil və ya bağlanıb." }, 404);
+  }
+  const form = forms.find((item: any) => item.id === body.formId);
+
+  let submissionClient;
+  if (form.anonymous === true) {
+    if (typeof body.captchaToken !== "string" || body.captchaToken.length < 10 || body.captchaToken.length > 4096) {
+      return json({ error: "Göndərməzdən əvvəl CAPTCHA təsdiqini tamamlayın." }, 400);
+    }
+
+    const forwarded = request.headers.get("x-forwarded-for");
+    const ip = request.headers.get("x-real-ip") || (forwarded ? forwarded.split(",").at(-1)?.trim() : "") || "unknown";
+    const bucket = createHmac("sha256", secret).update(`cm-form:v1:${body.formId}:${ip}`).digest("hex");
+    const { data: allowed, error: rateError } = await client(secret).rpc("consume_form_rate_limit", { bucket });
+    if (rateError) return json({ error: "Göndəriş limiti yoxlanıla bilmədi." }, 503);
+    if (allowed !== true) return json({ error: "Çox sayda cəhd edildi. 15 dəqiqə sonra yenidən yoxlayın." }, 429);
+
+    const verifyBody = new URLSearchParams({
+      secret: turnstileSecret,
+      response: body.captchaToken,
+      idempotency_key: body.nonce,
+    });
+    if (ip !== "unknown") verifyBody.set("remoteip", ip);
+    let verification: any;
+    try {
+      const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: verifyBody,
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return json({ error: "CAPTCHA xidməti hazırda əlçatan deyil." }, 503);
+      verification = await response.json();
+    } catch {
+      return json({ error: "CAPTCHA yoxlaması zamanı bağlantı xətası oldu." }, 503);
+    }
+    if (verification?.success !== true ||
+        (verification.hostname && !["chinaramammadova.com", "www.chinaramammadova.com", "forms.chinaramammadova.com"].includes(verification.hostname))) {
+      return json({ error: "CAPTCHA təsdiqi keçmədi. Yenidən cəhd edin." }, 403);
+    }
+    submissionClient = client(secret);
+  } else {
+    const authorization = request.headers.get("authorization") || "";
+    const match = authorization.match(/^Bearer\s+(.+)$/i);
+    if (!match) return json({ error: "Bu sorğu üçün pasiyent hesabına giriş tələb olunur." }, 401);
+    submissionClient = client(SUPABASE_PUBLISHABLE_KEY, match[1]);
+  }
+
+  const { error } = await submissionClient.rpc("answer_form", {
+    target: body.formId,
+    nonce: body.nonce,
+    answers: body.answers,
+  });
+  if (error) {
+    const message = error.message || "";
+    if (/closed|unavailable|full|deadline/i.test(message)) return json({ error: "Sorğu artıq açıq deyil." }, 409);
+    if (/invalid|missing|range|schema/i.test(message)) return json({ error: "Cavab məlumatları düzgün deyil." }, 400);
+    return json({ error: "Cavabı saxlamaq mümkün olmadı." }, 500);
+  }
+  return json({ ok: true });
+}
