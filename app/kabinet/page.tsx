@@ -60,9 +60,6 @@ export default function Account() {
   const [captchaToken,setCaptchaToken] = useState("")
   const [captchaReset,setCaptchaReset] = useState(0)
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""
-  const [captchaToken,setCaptchaToken] = useState("");
-  const [captchaReset,setCaptchaReset] = useState(0);
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
   async function emailLogin(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if(busy)return
@@ -79,7 +76,7 @@ export default function Account() {
         if(params.get("next")==="gorus")sessionStorage.setItem("cm-oauth",JSON.stringify({booking:true,started:Date.now()}))
         setMessage("link")
       }
-    } catch {setMessage("error")} finally {setBusy(false)}
+    } catch {setMessage("error")} finally {setCaptchaToken("");setCaptchaReset(n=>n+1);setBusy(false)}
   }
   const [recipient,setRecipient]=useState("");
   const params = useSearchParams();
