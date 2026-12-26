@@ -10,6 +10,7 @@ import { LangProvider } from "@/lib/psystat/i18n";
 import { PortalShell } from "@/components/portal-shell";
 import { ButtonFillEffect } from "@/components/psystat/button-fill-effect";
 import { Analytics } from "@vercel/analytics/next";
+import { ServiceWorkerUpdate } from "@/components/psystat/service-worker-update";
 
 export const metadata: Metadata = {
   title: "Çinarə Məmmədova · Psixoloq",
@@ -39,6 +40,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <body className="antialiased">
         <LangProvider>
           <PortalShell links={links} channels={channels??[]}>{children}</PortalShell>
+          <ServiceWorkerUpdate />
         </LangProvider>
         <ButtonFillEffect />
         <Analytics />
