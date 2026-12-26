@@ -51,6 +51,7 @@ export async function POST(request: NextRequest) {
     ? publicForms.find((item: any) => item.id === body.formId && item.anonymous === true)
     : undefined;
   let submissionClient;
+  let submitter: string | null = null;
 
   if (form) {
     if (typeof body.captchaToken !== "string" || body.captchaToken.length < 10 || body.captchaToken.length > 4096) {
@@ -93,19 +94,23 @@ export async function POST(request: NextRequest) {
     const authorization = request.headers.get("authorization") || "";
     const match = authorization.match(/^Bearer\s+(.+)$/i);
     if (!match) return json({ error: "Sorğu mövcud deyil və ya bu sorğu üçün pasiyent hesabına giriş tələb olunur." }, 404);
+    const { data: authData, error: authError } = await publicClient.auth.getUser(match[1]);
+    if (authError || !authData.user) return json({ error: "Sessiya etibarsızdır. Yenidən daxil olun." }, 401);
     const userClient = client(SUPABASE_PUBLISHABLE_KEY, match[1]);
     const { data: assignedForms, error: assignedError } = await userClient.rpc("read_forms", { target: null });
     if (assignedError || !Array.isArray(assignedForms) ||
         !assignedForms.some((item: any) => item.id === body.formId && item.anonymous === false)) {
       return json({ error: "Sorğu mövcud deyil və ya bağlanıb." }, 404);
     }
-    submissionClient = userClient;
+    submitter = authData.user.id;
+    submissionClient = client(secret);
   }
 
   const { error } = await submissionClient.rpc("answer_form", {
     target: body.formId,
     nonce: body.nonce,
     answers: body.answers,
+    submitter,
   });
   if (error) {
     const message = error.message || "";
