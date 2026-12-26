@@ -59,12 +59,7 @@ export async function POST(request: NextRequest) {
     }
 
     const forwarded = request.headers.get("x-forwarded-for");
-    const ip = request.headers.get("x-real-ip") || (forwarded ? forwarded.split(",").pop()?.trim() : "") || "unknown";
-    const bucket = createHmac("sha256", secret).update(`cm-form:v1:${body.formId}:${ip}`).digest("hex");
-    const { data: allowed, error: rateError } = await client(secret).rpc("consume_form_rate_limit", { bucket });
-    if (rateError) return json({ error: "Göndəriş limiti yoxlanıla bilmədi." }, 503);
-    if (allowed !== true) return json({ error: "Çox sayda cəhd edildi. 15 dəqiqə sonra yenidən yoxlayın." }, 429);
-
+    const ip = request.headers.get("x-real-ip") || (forwarded ? forwarded.split(",")[0]?.trim() : "") || "unknown";
     const verifyBody = new URLSearchParams({
       secret: turnstileSecret,
       response: body.captchaToken,
@@ -86,9 +81,16 @@ export async function POST(request: NextRequest) {
       return json({ error: "CAPTCHA yoxlaması zamanı bağlantı xətası oldu." }, 503);
     }
     if (verification?.success !== true ||
-        (verification.hostname && !["chinaramammadova.com", "www.chinaramammadova.com", "forms.chinaramammadova.com"].includes(verification.hostname))) {
+        !["chinaramammadova.com", "www.chinaramammadova.com", "forms.chinaramammadova.com"].includes(verification.hostname)) {
       return json({ error: "CAPTCHA təsdiqi keçmədi. Yenidən cəhd edin." }, 403);
     }
+
+    // Invalid CAPTCHA attempts must not consume the legitimate submission quota.
+    const bucket = createHmac("sha256", secret).update(`cm-form:v1:${body.formId}:${ip}`).digest("hex");
+    const { data: allowed, error: rateError } = await client(secret).rpc("consume_form_rate_limit", { bucket });
+    if (rateError) return json({ error: "Göndəriş limiti yoxlanıla bilmədi." }, 503);
+    if (allowed !== true) return json({ error: "Çox sayda cəhd edildi. 15 dəqiqə sonra yenidən yoxlayın." }, 429);
+
     submissionClient = client(secret);
   } else {
     const authorization = request.headers.get("authorization") || "";
