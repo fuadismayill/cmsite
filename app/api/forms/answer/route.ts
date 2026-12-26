@@ -20,9 +20,9 @@ function client(key: string, accessToken?: string) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
-  if (!origin || new URL(origin).origin !== request.nextUrl.origin) {
-    return json({ error: "Origin yoxlaması uğursuz oldu." }, 403);
-  }
+  let originMatches = false;
+  try { originMatches = !!origin && new URL(origin).origin === request.nextUrl.origin; } catch {}
+  if (!originMatches) return json({ error: "Origin yoxlaması uğursuz oldu." }, 403);
 
   const secret = process.env.SUPABASE_SECRET_KEY;
   const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
@@ -34,7 +34,11 @@ export async function POST(request: NextRequest) {
   if (contentLength > 120_000) return json({ error: "Sorğu çox böyükdür." }, 413);
 
   let body: any;
-  try { body = await request.json(); } catch { return json({ error: "Yanlış sorğu formatı." }, 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 120_000) return json({ error: "Sorğu çox böyükdür." }, 413);
+    body = JSON.parse(raw);
+  } catch { return json({ error: "Yanlış sorğu formatı." }, 400); }
   if (!body || typeof body !== "object" || !UUID.test(body.formId || "") ||
       !UUID.test(body.nonce || "") || !body.answers || typeof body.answers !== "object" ||
       Array.isArray(body.answers) || JSON.stringify(body.answers).length > 100_000) {
@@ -54,7 +58,7 @@ export async function POST(request: NextRequest) {
     }
 
     const forwarded = request.headers.get("x-forwarded-for");
-    const ip = request.headers.get("x-real-ip") || (forwarded ? forwarded.split(",").at(-1)?.trim() : "") || "unknown";
+    const ip = request.headers.get("x-real-ip") || (forwarded ? forwarded.split(",").pop()?.trim() : "") || "unknown";
     const bucket = createHmac("sha256", secret).update(`cm-form:v1:${body.formId}:${ip}`).digest("hex");
     const { data: allowed, error: rateError } = await client(secret).rpc("consume_form_rate_limit", { bucket });
     if (rateError) return json({ error: "Göndəriş limiti yoxlanıla bilmədi." }, 503);
