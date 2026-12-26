@@ -261,8 +261,7 @@ export default function Account() {
     const stamp=(value:string)=>new Date(value).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
     const text=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CM//Appointments//EN","BEGIN:VEVENT",
       "UID:"+visit.id+"@chinaramammadova.com","DTSTAMP:"+stamp(new Date().toISOString()),
-      "DTSTART:"+stamp(visit.scheduled_at??visit.requested_at),"SUMMARY:"+t("Görüş","Appointment"),"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+t("Görüş xatırlatması","Appointment reminder"),"END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r
-");
+      "DTSTART:"+stamp(visit.scheduled_at??visit.requested_at),"SUMMARY:"+t("Görüş","Appointment"),"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+t("Görüş xatırlatması","Appointment reminder"),"END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\\r\\n");
     const url=URL.createObjectURL(new Blob([text],{type:"text/calendar;charset=utf-8"}));
     const link=document.createElement("a");
     link.href=url; link.download="gorus.ics"; link.click();
