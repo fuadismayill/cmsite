@@ -46,9 +46,17 @@ export default function Account() {
       setMessage("callback");
       history.replaceState(null, "", "/kabinet");
     }
-    const { data } = database().auth.onAuthStateChange((_, session) =>
-      setUser(session?.user ?? null),
-    );
+    const { data } = database().auth.onAuthStateChange((_, session) => {
+      setUser(session?.user ?? null);
+      // PKCE returns a short-lived authorization code, never bearer tokens.
+      // Remove OAuth artifacts once Supabase has processed the callback.
+      if (session && (new URLSearchParams(location.search).has("code") || location.hash.includes("access_token="))) {
+        const clean = new URL(location.href);
+        clean.searchParams.delete("code");
+        clean.hash = "";
+        history.replaceState(null, "", clean.pathname + clean.search);
+      }
+    });
     const focus = () => refresh((n) => n + 1);
     window.addEventListener("focus", focus);
     return () => {
