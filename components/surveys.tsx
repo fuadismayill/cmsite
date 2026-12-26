@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react"
 import {database} from "@/lib/portal"
 import {useLang} from "@/lib/psystat/i18n"
 import {Button} from "./ui/button"
+import {TurnstileCaptcha} from "./turnstile-captcha"
 
 type Question={key:string;prompt:string;kind:string;options:string[];when:string;equals:number}
 type Survey={id:string;title:string;questions:Question[];anonymous:boolean;deadline:string|null}
@@ -37,6 +38,9 @@ function SurveyCard({form}:{form:Survey}){
   const [answers,setAnswers]=useState<Record<string,string|number>>({})
   const [state,setState]=useState("idle")
   const [review,setReview]=useState(false)
+  const [captchaToken,setCaptchaToken]=useState("")
+  const [captchaReset,setCaptchaReset]=useState(0)
+  const [errorMessage,setErrorMessage]=useState("")
   const reviewTitle=useRef<HTMLHeadingElement>(null)
   const editTarget=useRef("")
   useEffect(()=>{
@@ -57,12 +61,38 @@ function SurveyCard({form}:{form:Survey}){
     e.preventDefault()
     if(state==="busy")return
     if(!review){setReview(true);return}
+    if(form.anonymous&&!captchaToken){
+      setState("error")
+      setErrorMessage(t("Zəhmət olmasa CAPTCHA təsdiqini tamamlayın.","Please complete the CAPTCHA verification."))
+      return
+    }
     setState("busy")
+    setErrorMessage("")
     try {
-    const {error}=await database().rpc("answer_form",{target:form.id,nonce,answers:Object.fromEntries(visible.map(q=>[q.key,answers[q.key]]))})
-    setState(error?"error":"done")
-    if(!error)navigator.vibrate?.(15)
-    } catch {setState("error")}
+      const {data:sessionData}=await database().auth.getSession()
+      const response=await fetch("/api/forms/answer",{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          ...(sessionData.session?.access_token?{Authorization:"Bearer "+sessionData.session.access_token}:{})
+        },
+        body:JSON.stringify({
+          formId:form.id,
+          nonce,
+          answers:Object.fromEntries(visible.map(q=>[q.key,answers[q.key]])),
+          captchaToken:captchaToken||undefined
+        })
+      })
+      const result=await response.json().catch(()=>({}))
+      if(!response.ok)throw new Error(result.error||t("Cavabı saxlamaq mümkün olmadı.","Could not save your response."))
+      setState("done")
+      navigator.vibrate?.(15)
+    } catch(error) {
+      setState("error")
+      setErrorMessage(error instanceof Error?error.message:t("Cavabı saxlamaq mümkün olmadı.","Could not save your response."))
+      setCaptchaToken("")
+      setCaptchaReset(value=>value+1)
+    }
   }}>
     <header className="grid gap-2">
       <h2 className="cm-serif text-3xl">{form.title}</h2>
@@ -94,7 +124,13 @@ function SurveyCard({form}:{form:Survey}){
         <input type="radio" required className="accent-primary" name={q.key} checked={answers[q.key]===index+1} onChange={()=>setAnswers({...answers,[q.key]:index+1})}/>{option}
       </label>)}
     </fieldset>)}
-    {state==="error"&&<p role="alert">{t("Cavab saxlanmadı. Bağlantını və sorğunun hələ açıq olduğunu yoxlayın.","Could not save. Check your connection and the deadline.")}</p>}
+    {form.anonymous&&<TurnstileCaptcha
+      siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY||""}
+      resetKey={captchaReset}
+      onVerify={setCaptchaToken}
+      onReset={()=>setCaptchaToken("")}
+    />}
+    {state==="error"&&<p role="alert">{errorMessage||t("Cavab saxlanmadı. Bağlantını və sorğunun hələ açıq olduğunu yoxlayın.","Could not save. Check your connection and the deadline.")}</p>}
     <Button type="submit" aria-busy={state==="busy"} disabled={state==="busy"||filled!==visible.length}>{state==="busy"?t("Göndərilir…","Sending…"):review?t("Təsdiqlə və göndər","Confirm and submit"):t("Cavabları yoxla","Review answers")}</Button>
   </form>
 }
