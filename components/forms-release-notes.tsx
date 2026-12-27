@@ -16,7 +16,7 @@ export function FormsReleaseNotes() {
           <DialogTitle>{t("CM Forms · Yeniliklər", "CM Forms · What's new")}</DialogTitle>
           <div className="grid gap-4 text-sm leading-6">
             <section>
-              <strong>v{version} · 26.12.2026</strong>
+              <strong>v{version} · 27.12.2026</strong>
               <p className="mt-1">{t("Sorğu cavablarının göndərilməsi və saxlanması daha təhlükəsiz oldu. Formanın doldurulması zamanı yoxlamalar və mobil istifadə təkmilləşdirildi.", "Survey answer submission and storage became more secure. Validation and mobile form usability were improved.")}</p>
             </section>
             <section className="border-t pt-3">
