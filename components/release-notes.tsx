@@ -52,7 +52,7 @@ export function ReleaseNotes() {
         <DialogTitle>{title}</DialogTitle>
         <div className="grid gap-4 text-sm leading-6">
           <section>
-            <strong>CM Site · v{version} · 26.12.2026</strong>
+            <strong>CM Site · v{version} · 27.12.2026</strong>
             <p className="mt-1">{t("Şəxsi kabinetə giriş və formaların göndərilməsi daha təhlükəsiz oldu. Cloudflare vasitəsilə qorunma gücləndirildi, saytın yüklənməsi və mobil tətbiq kimi yenilənməsi yaxşılaşdırıldı. Görüş, məqalə və pasiyent kabinetində istifadə rahatlığı üzərində iş davam etdi.", "Sign-in and form submissions became more secure. Protection through Cloudflare was strengthened, while page loading and app-like updates on mobile were improved. The appointment, article and patient-cabinet experience was refined.")}</p>
           </section>
           <details className="border-t pt-3">
