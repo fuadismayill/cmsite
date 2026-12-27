@@ -52,27 +52,43 @@ export function ReleaseNotes() {
         <DialogTitle>{title}</DialogTitle>
         <div className="grid gap-4 text-sm leading-6">
           <section>
-            <strong>CM Site · v{version}</strong>
-            <p className="mt-1">{t("22.12.2026 — İctimai sayt, pasiyent kabineti və CM Forms üçün yenilənmiş menyu, səhifə axtarışı və sorğu göndərməzdən əvvəl cavabları yoxlama imkanı.", "22 Dec 2026 — Updated navigation for the public site, patient cabinet and CM Forms, page search, and the ability to review answers before submitting a survey.")}</p>
-            <p className="mt-1">{t("26.12.2026 — Giriş və form təhlükəsizliyi, Cloudflare Turnstile, məlumatların keşlənmədən qorunması və ana səhifənin yüklənmə sürəti təkmilləşdirildi.", "26 Dec 2026 — Improved sign-in and form security, Cloudflare Turnstile, protection against caching private data, and homepage loading performance.")}</p>
+            <strong>CM Site · v{version} · 26.12.2026</strong>
+            <p className="mt-1">{t("Buraxılış namizədi: sayt, pasiyent kabineti və CM Forms arasında keçidlər üçün PWA yenilənmə yoxlaması vahidləşdirildi. Service Worker yeniləməsi istifadəçiyə bildirilir; açıq forma cavablarını itirməmək üçün səhifə məcburi yenilənmir.", "Release candidate: unified PWA update checks across the website, patient cabinet and CM Forms. Service Worker updates are surfaced to the user; the page is not forcibly reloaded, protecting unsaved form answers.")}</p>
+            <p className="mt-1">{t("Giriş və təsdiqləmə axınlarında Cloudflare Turnstile, Google OAuth üçün PKCE, callback təmizliyi və auth/referrer keş siyasəti gücləndirildi. Pasiyent kabineti və autentifikasiya cavabları keşlənmədən qorundu.", "Cloudflare Turnstile was added to sign-in and verification flows; Google OAuth PKCE, callback cleanup and auth/referrer cache policies were hardened. Patient cabinet and authentication responses are protected from caching.")}</p>
+            <p className="mt-1">{t("CM Forms cavablarının göndərilməsi etibarlı server endpoint-i üzərindən yoxlanılır: origin və sorğu ölçüsü nəzarəti, təsdiqlənmiş göndərişlər üçün limitləmə və anonim cavabların qorunması əlavə edildi. Ana səhifənin LCP göstəricisi üçün giriş animasiyası çıxarıldı.", "CM Forms submissions are validated through a trusted server endpoint, with origin and request-size checks, rate limiting for verified submissions and safeguards for anonymous responses. The homepage entrance animation was removed to improve LCP.")}</p>
           </section>
           <details className="border-t pt-3">
+            <summary className="cursor-pointer font-medium">v5.0.0-beta.2 · 22.12.2026</summary>
+            <p className="mt-2">{t("Sayt, pasiyent kabineti və CM Forms üçün menyu/naviqasiya yeniləndi. İctimai səhifələrdə axtarış əlavə olundu. Sorğunu göndərməzdən əvvəl istifadəçi cavablarını nəzərdən keçirə bilir; forma tamamlama axını daha aydın edildi.", "Navigation was refreshed across the website, patient cabinet and CM Forms. Public-page search was added. Users can review their answers before submitting a survey, and the completion flow was clarified.")}</p>
+          </details>
+          <details className="border-t pt-3">
             <summary className="cursor-pointer font-medium">v5.0.0-beta.1 · 21.12.2026</summary>
-            <p className="mt-2">{t("Pasiyent paneli, e-poçt keçidi ilə giriş, daha ağıllı görüş vaxtı seçimi, məqalələri saxlamaq və PWA dəstəyi.", "Patient dashboard, email-link sign-in, smarter appointment booking, saved articles and PWA support.")}</p>
+            <p className="mt-2">{t("Pasiyent kabinetinin əsas axınları birləşdirildi: e-poçt keçidi ilə giriş, görüş üçün uyğun vaxtların seçilməsi, görüş müraciətinin nəzərdən keçirilməsi, nəticələrə və məqalələrə çıxış. Məqalələri yadda saxlamaq və saytı PWA kimi quraşdırmaq imkanı əlavə edildi.", "Core patient-cabinet flows were brought together: email-link sign-in, selecting available appointment times, reviewing appointment requests, and access to results and articles. Article saving and PWA installation were added.")}</p>
           </details>
           <details className="border-t pt-3">
             <summary className="cursor-pointer font-medium">v4.2.0-beta.2 · 21.12.2026</summary>
-            <p className="mt-2">{t("Yeni menyu quruluşu, AZ/EN dil seçimi, görünüş parametrləri və saytın əsas bölmələrinin vahid dizaynda birləşdirilməsi.", "New navigation, AZ/EN language selection, appearance settings and a unified design across the main website sections.")}</p>
+            <p className="mt-2">{t("Saytın əsas bölmələri vahid vizual sistemə keçirildi. Naviqasiya və hesab menyusu yeniləndi, AZ/EN dil seçimi və görünüş parametrləri daha aydın qruplaşdırıldı. Görüş, nəticə, məqalə və sorğu bölmələrinin kabinet daxilində təqdimatı uyğunlaşdırıldı.", "The main website sections moved to a unified visual system. Navigation and account menus were refreshed, AZ/EN language selection and appearance settings were grouped more clearly, and appointments, results, articles and surveys were aligned within the cabinet.")}</p>
           </details>
           <details className="border-t pt-3">
-            <summary className="cursor-pointer font-medium">{t("Əvvəlki inkişaf mərhələləri", "Earlier development milestones")} · 2026</summary>
-            <ul className="mt-2 list-disc space-y-2 pl-5">
-              <li><strong>08–26.11 · </strong>{t("İlkin CM saytının yaradılması, Next.js-ə keçid, pasiyent kabineti, nəticələr, görüş müraciətləri və məqalələr.", "Initial CM website, migration to Next.js, patient cabinet, results, appointment requests and articles.")}</li>
-              <li><strong>27.11–02.12 · </strong>{t("Görüşlərin ləğvi və dəyişdirilməsi, təqvim xatırlatmaları, mobil görünüş və naviqasiya yenilikləri.", "Appointment cancellation and rescheduling, calendar reminders, mobile layout and navigation improvements.")}</li>
-              <li><strong>07.10 · CM Lab v0.1.0 — </strong>{t("Layihənin ilkin versiyası: hesablar, məlumat dəstləri, statistik analiz, qrafiklər və nəticələr bölməsi.", "First project version: accounts, datasets, statistical analysis, charts and results workspace.")}</li>
-            </ul>
+            <summary className="cursor-pointer font-medium">v4.1.0 · 02.12.2026</summary>
+            <p className="mt-2">{t("İctimai naviqasiya sadələşdirildi; ikonların arxa dekorativ fonları çıxarıldı. Açıq və tünd rejimdə rəng kontrastı, gradient vurğuları, sürətli əməliyyatlar və idarəetmə elementlərinin oxunaqlılığı yaxşılaşdırıldı.", "Public navigation was simplified and decorative icon backplates were removed. Color contrast in light and dark themes, gradient accents, quick actions and control readability were refined.")}</p>
           </details>
-          <p className="border-t pt-3 text-xs text-muted-foreground">{t("Qeyd: 4.2.0-dan əvvəlki bütün işlər ayrıca semantik versiya nömrəsi ilə buraxılmayıb. Ona görə tarixçədə uydurma versiyalar deyil, Git tarixçəsində təsdiqlənən inkişaf mərhələləri göstərilir.", "Note: work before 4.2.0 was not published under separate semantic version numbers. The history therefore shows verified development milestones rather than invented version labels.")}</p>
+          <details className="border-t pt-3">
+            <summary className="cursor-pointer font-medium">v4.0.0 · 27.11.2026</summary>
+            <p className="mt-2">{t("Görüş idarəetməsi genişləndirildi: pasiyent təsdiqlənmiş vaxtı ləğv və ya dəyişə bilir, ilk görüş məlumatları və xatırlatma razılığı toplanır. Təqvim xatırlatmaları və yalnız administratorun təqdim etdiyi boş vaxtların seçilməsi tətbiq edildi.", "Appointment management expanded: patients can cancel or reschedule confirmed times, first-visit details and reminder consent are collected, calendar reminders were added, and booking is limited to time slots published by the administrator.")}</p>
+          </details>
+          <details className="border-t pt-3">
+            <summary className="cursor-pointer font-medium">v3.0.0 · 26.11.2026</summary>
+            <p className="mt-2">{t("Psixoloqun ictimai saytı istifadəyə verildi: xidmət və məlumat səhifələri, məqalələr, pasiyent nəticələri və görüş müraciətləri. Pasiyent kabineti Next.js üzərində yenidən quruldu, giriş və qeydiyyat Supabase ilə əlaqələndirildi, rezervasiya üçün hesab girişi tələb olundu. Şriftlər CDN-dən asılı olmadan saytda yerləşdirildi.", "The psychologist's public website launched with service and information pages, articles, patient results and appointment requests. The patient cabinet was rebuilt in Next.js, sign-in and registration were connected to Supabase, authenticated access was required for bookings, and fonts were self-hosted rather than loaded from a CDN.")}</p>
+          </details>
+          <details className="border-t pt-3">
+            <summary className="cursor-pointer font-medium">v2.0.0 · 25.11.2026</summary>
+            <p className="mt-2">{t("İlkin CM saytının quruluşu hazırlanıb statik çıxış və Vercel yerləşdirməsi üçün uyğunlaşdırıldı. Şriftlər lokal saxlanıldı, ilkin təqdimat səhifəsi PsyStat/CM Lab dizayn dilinə uyğunlaşdırıldı.", "The initial CM website structure was prepared and adapted for static output and Vercel deployment. Fonts were hosted locally, and the initial landing page was aligned with the PsyStat/CM Lab design language.")}</p>
+          </details>
+          <details className="border-t pt-3">
+            <summary className="cursor-pointer font-medium">v0.1.0 · 08.11.2026 — Başlanğıc buraxılış</summary>
+            <p className="mt-2">{t("CM saytının ilkin HTML strukturu yaradıldı, səhifə başlığı, loqo və footer Chinara Mammadova brendinə uyğunlaşdırıldı. Bu mərhələ sonrakı ictimai sayt və pasiyent kabinetinin başlanğıc nöqtəsi oldu.", "The initial HTML structure of the CM website was created, and the page title, logo and footer were aligned with the Chinara Mammadova brand. This became the starting point for the later public website and patient cabinet.")}</p>
+          </details>
         </div>
       </DialogContent>
     </Dialog>
