@@ -1,4 +1,4 @@
-// CM PWA release marker: 5.0.0-beta.2 — bump with each published app release.
+// CM PWA release marker: 5.0.0-rc.1 — bump with each published app release.
 // Network-only navigation. Never persist patient pages or authentication callbacks.
 self.addEventListener("install",()=>self.skipWaiting())
 self.addEventListener("activate",event=>event.waitUntil(self.clients.claim()))
