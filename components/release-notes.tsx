@@ -53,27 +53,27 @@ export function ReleaseNotes() {
         <div className="grid gap-4 text-sm leading-6">
           <section>
             <strong>CM Site · v{version} · 26.12.2026</strong>
-            <p className="mt-1">{t("Şəxsi kabinet və görüş prosesi təkmilləşdirildi. Saytın təhlükəsizliyi, sürəti və mobil istifadəsi üzərində yeniliklər edildi.", "The patient cabinet and appointment experience were improved, alongside updates to website security, performance and mobile usability.")}</p>
+            <p className="mt-1">{t("Şəxsi kabinetə giriş və formaların göndərilməsi daha təhlükəsiz oldu. Cloudflare vasitəsilə qorunma gücləndirildi, saytın yüklənməsi və mobil tətbiq kimi yenilənməsi yaxşılaşdırıldı. Görüş, məqalə və pasiyent kabinetində istifadə rahatlığı üzərində iş davam etdi.", "Sign-in and form submissions became more secure. Protection through Cloudflare was strengthened, while page loading and app-like updates on mobile were improved. The appointment, article and patient-cabinet experience was refined.")}</p>
           </section>
           <details className="border-t pt-3">
             <summary className="cursor-pointer font-medium">v5.0.0-beta.2 · 22.12.2026</summary>
-            <p className="mt-2">{t("Naviqasiya və sorğularla işləmək daha rahat oldu.", "Navigation and survey flows became easier to use.")}</p>
+            <p className="mt-2">{t("Səhifə və xidmət axtarışı, sorğu cavablarını göndərməzdən əvvəl yoxlama və daha aydın naviqasiya əlavə edildi.", "Page and service search, a review step before submitting survey answers, and clearer navigation were added.")}</p>
           </details>
           <details className="border-t pt-3">
             <summary className="cursor-pointer font-medium">v5.0.0-beta.1 · 21.12.2026</summary>
-            <p className="mt-2">{t("Şəxsi kabinet, görüş müraciətləri və məqalələr yeniləndi.", "The patient cabinet, appointment requests and articles were updated.")}</p>
+            <p className="mt-2">{t("Yeni şəxsi kabinet, görüş müraciətləri, nəticələr və təyin olunmuş sorğular birləşdirildi. Xidmət səhifələri, məqalələr və mobil naviqasiya yeniləndi.", "The patient cabinet brought together appointment requests, results and assigned surveys. Service pages, articles and mobile navigation were refreshed.")}</p>
           </details>
           <details className="border-t pt-3">
             <summary className="cursor-pointer font-medium">v4.2.0-beta.2 · 21.12.2026</summary>
-            <p className="mt-2">{t("Saytın görünüşü və əsas bölmələri yeniləndi.", "The website design and main sections were refreshed.")}</p>
+            <p className="mt-2">{t("Saytın əsas səhifələri və görüşə yönləndirmə axını yenidən quruldu; xidmətlər və məlumat bölmələri daha aydın təqdim edildi.", "The main pages and appointment journey were reorganized, with clearer presentation of services and information.")}</p>
           </details>
           <details className="border-t pt-3">
             <summary className="cursor-pointer font-medium">v4.1.0 · 02.12.2026</summary>
-            <p className="mt-2">{t("Görüşlərin idarə edilməsi və xatırlatmalar təkmilləşdirildi.", "Appointment management and reminders were improved.")}</p>
+            <p className="mt-2">{t("Görüş vaxtlarının seçilməsi, dəyişdirilməsi və ləğvi, ilk görüş məlumatları və xatırlatmalar təkmilləşdirildi.", "Choosing, rescheduling and cancelling appointments, first-visit details and reminders were improved.")}</p>
           </details>
           <details className="border-t pt-3">
             <summary className="cursor-pointer font-medium">v3.0.0 · 26.11.2026</summary>
-            <p className="mt-2">{t("Yeni sayt və şəxsi kabinet istifadəyə verildi.", "The new website and patient cabinet were launched.")}</p>
+            <p className="mt-2">{t("Yeni sayt, pasiyent kabineti, görüş müraciətləri, şəxsi nəticələr və məqalələr istifadəyə verildi.", "The new website, patient cabinet, appointment requests, private results and articles were launched.")}</p>
           </details>
           <details className="border-t pt-3">
             <summary className="cursor-pointer font-medium">v0.1.0 · 08.11.2026 — {t("Başlanğıc buraxılış", "Initial release")}</summary>
